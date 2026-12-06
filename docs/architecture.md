@@ -3,12 +3,38 @@
 Read before changing how data flows between the broker, the server's adapters and the
 browser, or before adding a device, DTO field or socket event.
 
+```mermaid
+flowchart LR
+    broker[(MQTT broker)]
+    browser[Browser client]
+    agent[AI agent]
+
+    subgraph server [server/src]
+        subgraph mqtt [mqtt/]
+            gateway[MqttDeviceGateway]
+            client[MqttClient]
+        end
+        service[domain/DeviceService]
+        http[http/ REST + Swagger]
+        ws[ws/ socket.io]
+        mcp[mcp/ tools + resources]
+    end
+
+    broker <-->|topics| client
+    client --> gateway
+    gateway -->|readings, switch state| service
+    service -->|SwitchCommandPort: on / off| gateway
+
+    http --> service
+    ws --> service
+    mcp --> service
+
+    browser -->|GET /api/*| http
+    browser <-->|initial, switch, sensor / updateSwitch| ws
+    agent -->|POST /mcp| mcp
 ```
-                      ┌─ http/  (REST + Swagger) ─┐
-MQTT broker <-> mqtt/ ─┼─ domain/DeviceService ────┼─> client
-                      ├─ ws/    (socket.io) ──────┘
-                      └─ mcp/   (agents)
-```
+
+Adapters only ever point at `DeviceService`; there is no edge between two adapters.
 
 ## Server layering
 
