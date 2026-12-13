@@ -73,7 +73,7 @@ export const useDevices = () => {
       console.error("Socket not initialized");
       return;
     }
-    socketRef.current.emit("updateSwitch", { id, state });
+    socketRef.current.emit("switchCommand", { id, state });
   }, []);
 
   return {

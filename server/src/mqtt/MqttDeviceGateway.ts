@@ -22,8 +22,8 @@ export class MqttDeviceGateway implements SwitchCommandPort {
    */
   public start(deviceService: DeviceService): void {
     sensors.forEach((sensor) => {
-      this.mqttClient.subscribeToTopic(sensor.statusTopic, (message) => {
-        const reading = this.parseSensorPayload(sensor.statusTopic, message);
+      this.mqttClient.subscribeToTopic(sensor.readingTopic, (message) => {
+        const reading = this.parseSensorPayload(sensor.readingTopic, message);
         if (reading) {
           deviceService.applySensorReading(sensor.id, reading);
         }
@@ -74,7 +74,8 @@ export class MqttDeviceGateway implements SwitchCommandPort {
       return undefined;
     }
     const { temperature, humidity, device_id } = payload.data;
-    // Devices that do not report an id are identified by their topic instead.
-    return { temperature, humidity, deviceId: device_id ?? topic };
+    // A device that sends no id in its payload is known by its topic instead, so
+    // the topic serves as its Hardware id.
+    return { temperature, humidity, hardwareId: device_id ?? topic };
   }
 }

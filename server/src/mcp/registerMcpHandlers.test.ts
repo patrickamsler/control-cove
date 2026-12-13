@@ -126,11 +126,11 @@ describe("the read tools", () => {
     });
   });
 
-  it("includes the server-internal deviceId in get_sensor", async () => {
+  it("includes the server-internal hardwareId in get_sensor", async () => {
     ctx.deviceService.applySensorReading(1, {
       temperature: 21.5,
       humidity: 48,
-      deviceId: "dht-living",
+      hardwareId: "dht-living",
     });
 
     const result = await ctx.call("get_sensor", { id: 1 });
@@ -140,16 +140,16 @@ describe("the read tools", () => {
       name: "Test Livingroom",
       temperature: 21.5,
       humidity: 48,
-      deviceId: "dht-living",
+      hardwareId: "dht-living",
     });
   });
 
-  it("omits deviceId when the device did not send one", async () => {
+  it("omits hardwareId when the device did not send one", async () => {
     ctx.deviceService.applySensorReading(1, { temperature: 19, humidity: 55 });
 
     const result = await ctx.call("get_sensor", { id: 1 });
 
-    expect(result.structuredContent).not.toHaveProperty("deviceId");
+    expect(result.structuredContent).not.toHaveProperty("hardwareId");
   });
 
   it.each([

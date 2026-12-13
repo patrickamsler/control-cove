@@ -92,7 +92,8 @@ export function registerMcpHandlers(
     {
       title: "List switches",
       description:
-        "Lists every configured light switch with its id, name and latest known state. " +
+        "Lists every configured switch with its id, name and latest known state. " +
+        'Today every switch drives a light, so "the kitchen light" means a switch. ' +
         'A switch with no "state" field has not reported since the server started.',
       inputSchema: emptyInput,
     },
@@ -103,7 +104,7 @@ export function registerMcpHandlers(
     "get_switch",
     {
       title: "Get one switch",
-      description: "Reads the current state of a single light switch by id.",
+      description: "Reads the current state of a single switch by id.",
       inputSchema: switchIdInput,
     },
     async ({ id }) => {
@@ -119,9 +120,9 @@ export function registerMcpHandlers(
   server.registerTool(
     "set_switch",
     {
-      title: "Turn a light on or off",
+      title: "Turn a switch on or off",
       description:
-        "Turns a light switch on or off and waits for the device to confirm. " +
+        "Turns a switch on or off and waits for the device to confirm. " +
         "Returns the confirmed state, or an error if the device does not report back.",
       inputSchema: setSwitchInput,
       annotations: {
@@ -185,10 +186,10 @@ export function registerMcpHandlers(
           `No sensor with id ${id}. Call list_sensors to see the available ids.`,
         );
       }
-      // getSensorReading is the accessor that keeps deviceId off SensorDto; this layer
+      // getSensorReading is the accessor that keeps hardwareId off SensorDto; this layer
       // is server-side, so it is the one consumer allowed to see it.
-      const deviceId = deviceService.getSensorReading(id)?.deviceId;
-      return ok(deviceId === undefined ? found : { ...found, deviceId });
+      const hardwareId = deviceService.getSensorReading(id)?.hardwareId;
+      return ok(hardwareId === undefined ? found : { ...found, hardwareId });
     },
   );
 
@@ -232,7 +233,7 @@ export function registerMcpHandlers(
     }),
     {
       title: "Switch",
-      description: "One light switch and its latest known state.",
+      description: "One switch and its latest known state.",
       mimeType: "application/json",
     },
     async (uri, { id }) => {

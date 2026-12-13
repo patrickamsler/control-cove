@@ -33,7 +33,7 @@ flowchart LR
     mcp --> service
 
     browser -->|GET /api/*| http
-    browser <-->|initial, switch, sensor / updateSwitch| ws
+    browser <-->|initial, switch, sensor / switchCommand| ws
     agent -->|POST /mcp| mcp
 ```
 
@@ -50,7 +50,7 @@ transport. `mqtt/`, `http/`, `ws/` and `mcp/` are adapters around it: each one c
   compile until they agree.
 - **REST and socket.io carry the same DTOs.** The endpoints return arrays of them; the
   socket events carry one device at a time. The server sends `initial` (a full snapshot
-  on connect), `switch` and `sensor`, and receives `updateSwitch`. The event maps live in
+  on connect), `switch` and `sensor`, and receives `switchCommand`. The event maps live in
   `shared/src/events.ts`.
 - **The broker's wire format is not the API.** The MQTT payload schemas in
   `server/src/mqtt/payloads.ts` stay inside the server.

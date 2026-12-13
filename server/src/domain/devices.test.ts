@@ -19,9 +19,9 @@ const validSensors = [
   {
     id: 1,
     name: "Livingroom",
-    statusTopic: "devices/livingroom/sensors/status",
+    readingTopic: "devices/livingroom/sensors/status",
   },
-  { id: 2, name: "Bathroom", statusTopic: "devices/bathroom/sensors/status" },
+  { id: 2, name: "Bathroom", readingTopic: "devices/bathroom/sensors/status" },
 ];
 
 // devices.ts validates at import time, so each case re-imports the module with mocked JSON.
@@ -118,16 +118,16 @@ describe("devices config validation", () => {
     },
   );
 
-  it("rejects a sensor with an empty statusTopic", async () => {
+  it("rejects a sensor with an empty readingTopic", async () => {
     await expect(
-      loadDevices(validSwitches, [{ ...validSensors[0], statusTopic: "" }]),
-    ).rejects.toThrow('sensor "Livingroom" (id 1) statusTopic');
+      loadDevices(validSwitches, [{ ...validSensors[0], readingTopic: "" }]),
+    ).rejects.toThrow('sensor "Livingroom" (id 1) readingTopic');
   });
 
-  it("rejects a sensor with a non-string statusTopic", async () => {
+  it("rejects a sensor with a non-string readingTopic", async () => {
     await expect(
-      loadDevices(validSwitches, [{ ...validSensors[0], statusTopic: 42 }]),
-    ).rejects.toThrow('sensor "Livingroom" (id 1) statusTopic');
+      loadDevices(validSwitches, [{ ...validSensors[0], readingTopic: 42 }]),
+    ).rejects.toThrow('sensor "Livingroom" (id 1) readingTopic');
   });
 
   it("rejects a switch with a non-integer id", async () => {

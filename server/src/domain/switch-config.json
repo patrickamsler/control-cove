@@ -1,31 +1,31 @@
 [
   {
     "id": 1,
-    "name": "Dining Room",
+    "name": "Dining Room light",
     "commandTopic": "shellies/shelly1-C45BBE4744D5/relay/0/command",
     "stateTopic": "shellies/shelly1-C45BBE4744D5/relay/0"
   },
   {
     "id": 2,
-    "name": "Kitchen",
+    "name": "Kitchen light",
     "commandTopic": "shellies/shelly1-349454735FE0/relay/0/command",
     "stateTopic": "shellies/shelly1-349454735FE0/relay/0"
   },
   {
     "id": 3,
-    "name": "Living Room",
+    "name": "Living Room light",
     "commandTopic": "shellies/shelly1-3494547359B3/relay/0/command",
     "stateTopic": "shellies/shelly1-3494547359B3/relay/0"
   },
   {
     "id": 4,
-    "name": "Entrance",
+    "name": "Entrance light",
     "commandTopic": "shellies/shelly1-349454737F5C/relay/0/command",
     "stateTopic": "shellies/shelly1-349454737F5C/relay/0"
   },
   {
     "id": 5,
-    "name": "Bedroom",
+    "name": "Bedroom light",
     "commandTopic": "shellies/shelly1-349454735FDB/relay/0/command",
     "stateTopic": "shellies/shelly1-349454735FDB/relay/0"
   }
