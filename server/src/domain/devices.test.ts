@@ -21,7 +21,11 @@ const validSensors = [
     name: "Livingroom",
     statusTopic: "devices/livingroom/sensors/status",
   },
-  { id: 2, name: "Bathroom", statusTopic: "devices/bathroom/sensors/status" },
+  {
+    id: 2,
+    name: "Bathroom",
+    statusTopic: "devices/bathroom/sensors/status",
+  },
 ];
 
 // devices.ts validates at import time, so each case re-imports the module with mocked JSON.
