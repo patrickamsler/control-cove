@@ -18,7 +18,7 @@ Add an entry to `switch-config.json`:
 
 ```json
 {
-  "id": 4,
+  "id": 6,
   "name": "Hallway",
   "commandTopic": "shellies/shelly1-ABC123/relay/0/command",
   "stateTopic": "shellies/shelly1-ABC123/relay/0"
