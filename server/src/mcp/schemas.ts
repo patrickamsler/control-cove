@@ -34,5 +34,5 @@ export const sensorIdInput = z.object({ id: sensorId });
 
 export const setSwitchInput = z.object({
   id: switchId,
-  state: z.boolean().describe("true turns the light on, false turns it off."),
+  state: z.boolean().describe("true turns the switch on, false turns it off."),
 });

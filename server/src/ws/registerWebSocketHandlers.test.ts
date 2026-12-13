@@ -30,7 +30,7 @@ const setup = () => {
     emit,
     commands,
     deviceService,
-    updateSwitch: eventHandlers["updateSwitch"],
+    switchCommand: eventHandlers["switchCommand"],
     // Simulates a client connecting and returns the socket it was handed.
     connect: () => {
       const socket = { emit: vi.fn() };
@@ -110,13 +110,13 @@ describe("broadcasting device changes", () => {
   });
 });
 
-describe("the updateSwitch event", () => {
+describe("the switchCommand event", () => {
   it("is registered", () => {
-    expect(ctx.updateSwitch).toBeTypeOf("function");
+    expect(ctx.switchCommand).toBeTypeOf("function");
   });
 
   it("forwards a valid payload to the device service", () => {
-    ctx.updateSwitch({ id: 10, state: true });
+    ctx.switchCommand({ id: 10, state: true });
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
       10,
@@ -131,13 +131,13 @@ describe("the updateSwitch event", () => {
     ["a non-object payload", "on"],
     ["null", null],
   ])("rejects %s without commanding or throwing", (_label, payload) => {
-    expect(() => ctx.updateSwitch(payload)).not.toThrow();
+    expect(() => ctx.switchCommand(payload)).not.toThrow();
 
     expect(ctx.commands.sendSwitchCommand).not.toHaveBeenCalled();
   });
 
   it("ignores an unknown switch id", () => {
-    ctx.updateSwitch({ id: 999, state: true });
+    ctx.switchCommand({ id: 999, state: true });
 
     expect(ctx.commands.sendSwitchCommand).not.toHaveBeenCalled();
   });

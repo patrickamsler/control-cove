@@ -6,8 +6,8 @@ import {
   switchListSchema,
 } from "./devices.js";
 
-/** Payload of the `updateSwitch` event the client sends to control a switch. */
-export const switchUpdateSchema = z.object({
+/** Payload of the `switchCommand` event the client sends to control a switch. */
+export const switchCommandSchema = z.object({
   id: z.number().int(),
   state: z.boolean(),
 });
@@ -18,7 +18,7 @@ export const initialStateSchema = z.object({
   sensors: sensorListSchema,
 });
 
-export type SwitchUpdate = z.infer<typeof switchUpdateSchema>;
+export type SwitchCommand = z.infer<typeof switchCommandSchema>;
 export type InitialState = z.infer<typeof initialStateSchema>;
 
 /**
@@ -33,5 +33,5 @@ export interface ServerToClientEvents {
 }
 
 export interface ClientToServerEvents {
-  updateSwitch: (payload: SwitchUpdate) => void;
+  switchCommand: (payload: SwitchCommand) => void;
 }

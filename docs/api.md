@@ -19,8 +19,13 @@ curl http://localhost:8080/api/sensors
 
 ```json
 [
-  { "id": 1, "name": "Livingroom", "temperature": 21.5, "humidity": 48 },
-  { "id": 2, "name": "Bathroom" }
+  {
+    "id": 1,
+    "name": "Living Room climate",
+    "temperature": 21.5,
+    "humidity": 48
+  },
+  { "id": 2, "name": "Bathroom climate" }
 ]
 ```
 

@@ -15,11 +15,12 @@ export interface SensorReading {
   temperature: number;
   humidity: number;
   /**
-   * The identifier the device reports for itself. Server-internal: it is stored
-   * for logging and for the MCP get_sensor tool, but is not part of SensorDto and
-   * never reaches the browser. Absent if the device did not send one.
+   * The Hardware id: the identifier the device uses for itself, from its payload
+   * or, failing that, its topic (see MqttDeviceGateway). Server-internal: it is
+   * stored for logging and for the MCP get_sensor tool, but is not part of
+   * SensorDto and never reaches the browser.
    */
-  deviceId?: string;
+  hardwareId?: string;
 }
 
 /**
@@ -66,7 +67,7 @@ export class DeviceService {
   /** Requests a new state for a switch. The state map is only updated once the device reports back. */
   public setSwitch(id: number, state: boolean): void {
     if (!findSwitchById(id)) {
-      logger.error(`Ignoring state change for unknown switch id ${id}`);
+      logger.error(`Ignoring command for unknown switch id ${id}`);
       return;
     }
     this.commands.sendSwitchCommand(id, state);
@@ -120,7 +121,7 @@ export class DeviceService {
     if (reading === undefined) {
       return { id, name };
     }
-    // deviceId is intentionally dropped here — it stays server-internal.
+    // hardwareId is intentionally dropped here — it stays server-internal.
     return {
       id,
       name,

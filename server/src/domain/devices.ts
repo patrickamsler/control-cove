@@ -14,7 +14,7 @@ const switchConfigSchema = z.object({
 const sensorConfigSchema = z.object({
   id: z.number().int(),
   name: z.string(),
-  statusTopic: topic,
+  readingTopic: topic,
 });
 
 export type SwitchConfig = z.infer<typeof switchConfigSchema>;

@@ -1,4 +1,4 @@
-import { switchUpdateSchema } from "@control-cove/shared";
+import { switchCommandSchema } from "@control-cove/shared";
 import { DeviceService } from "../domain/DeviceService";
 import { WebSocketService } from "./WebSocketService";
 import logger from "../logger";
@@ -25,15 +25,15 @@ export function registerWebSocketHandlers(
     webSocketService.emit("sensor", data),
   );
 
-  webSocketService.onEvent("updateSwitch", (payload) => {
-    const update = switchUpdateSchema.safeParse(payload);
-    if (!update.success) {
+  webSocketService.onEvent("switchCommand", (payload) => {
+    const command = switchCommandSchema.safeParse(payload);
+    if (!command.success) {
       logger.error(
-        `Ignoring malformed updateSwitch payload: ${JSON.stringify(payload)}`,
+        `Ignoring malformed switchCommand payload: ${JSON.stringify(payload)}`,
       );
       return;
     }
-    logger.info("Received switch event", update.data);
-    deviceService.setSwitch(update.data.id, update.data.state);
+    logger.info("Received switch command", command.data);
+    deviceService.setSwitch(command.data.id, command.data.state);
   });
 }

@@ -17,7 +17,7 @@ The number that identifies a Device within its kind. Switch 1 and Sensor 1 are d
 _Avoid_: Device id
 
 **Hardware id**:
-The identifier a physical device reports for itself in its own messages. Distinct from the Switch id or Sensor id Control Cove assigns.
+The identifier a physical device uses for itself, either inside its messages or in the topic it publishes on. Distinct from the Switch id or Sensor id Control Cove assigns.
 _Avoid_: Device id
 
 ## Switches

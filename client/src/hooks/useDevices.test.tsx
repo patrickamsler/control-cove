@@ -149,13 +149,13 @@ describe("socket updates", () => {
 });
 
 describe("setSwitch", () => {
-  it("emits an updateSwitch event", async () => {
+  it("emits a switchCommand event", async () => {
     const { result } = renderHook(() => useDevices());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => result.current.setSwitch(2, true));
 
-    expect(socket.emit).toHaveBeenCalledWith("updateSwitch", {
+    expect(socket.emit).toHaveBeenCalledWith("switchCommand", {
       id: 2,
       state: true,
     });
