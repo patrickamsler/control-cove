@@ -42,6 +42,7 @@ Mosquitto broker in Docker. You need Node.js and Docker.
 cp server/.env.example server/.env       # points at the local broker
 cp client/.env.example client/.env       # points at the local server
 docker compose -f docker/docker-compose.yaml up -d mosquitto
+npm install
 npm run install:all
 npm start
 ```
