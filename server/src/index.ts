@@ -11,8 +11,7 @@ import switchConfig from "./domain/switch-config.json";
 import sensorConfig from "./domain/sensor-config.json";
 import { MqttClient } from "./mqtt/MqttClient";
 import { MqttDeviceGateway } from "./mqtt/MqttDeviceGateway";
-import { WebSocketService } from "./ws/WebSocketService";
-import { registerWebSocketHandlers } from "./ws/registerWebSocketHandlers";
+import { startSocketAdapter } from "./ws/socketAdapter";
 import { createApiRouter } from "./http/routes";
 import { openApiDocument } from "./http/openapi";
 import { createMcpRouter } from "./mcp/routes";
@@ -34,7 +33,7 @@ const mqttDeviceGateway = new MqttDeviceGateway(mqttClient, deviceConfig);
 const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway, {
   commandTimeoutMs: Number(process.env.COMMAND_TIMEOUT_MS) || undefined,
 });
-const webSocketService = new WebSocketService(httpServer);
+startSocketAdapter(httpServer, deviceService);
 
 const API_ROOT = "/api";
 // In the Docker image the Vite build is copied to server/public, next to dist/.
@@ -65,7 +64,6 @@ httpServer.listen(port, () => {
 });
 
 mqttClient.connectToBroker(() => {
-  logger.info("Registering MQTT topics and WebSocket events");
+  logger.info("Registering MQTT topics");
   mqttDeviceGateway.start(deviceService);
-  registerWebSocketHandlers(webSocketService, deviceService);
 });

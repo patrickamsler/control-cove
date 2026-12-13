@@ -11,8 +11,8 @@ type ToolResult = {
 };
 
 /**
- * The transport is faked the same way registerWebSocketHandlers.test.ts fakes
- * WebSocketService: record what was registered, then call the handlers directly.
+ * The transport is faked: record what was registered, then call the handlers
+ * directly.
  */
 const setup = () => {
   const toolHandlers: Record<string, (args: never) => Promise<ToolResult>> = {};
