@@ -60,5 +60,6 @@ no single file shows, and a decision about code that does not exist goes in `doc
   short, then wait for a yes before installing it.
 - **Commit only when explicitly told to.** Leave finished work staged or in the working
   tree and say it is ready.
-- **Commit messages carry no `Co-Authored-By` or other attribution lines** — the
-  conventional-commit message alone.
+- **Commits and pull requests carry no `Co-Authored-By`, "Generated with" or other
+  attribution lines** — a commit is the conventional-commit message alone, a PR is its
+  description alone.
