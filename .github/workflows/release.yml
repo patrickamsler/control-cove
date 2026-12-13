@@ -49,7 +49,7 @@ jobs:
           platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           # Defined-but-empty means "same origin", which is what this image
-          # serves. See docs/development/docker-image.md.
+          # serves. See docs/deployment.md.
           build-args: |
             VITE_SERVER_URL=
           tags: |

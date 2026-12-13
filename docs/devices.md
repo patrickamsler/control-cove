@@ -1,6 +1,7 @@
 # Devices
 
-This page shows how to tell Control Cove about your lights and sensors.
+This page shows how to tell Control Cove about your lights and sensors, and how the
+server loads them.
 
 Control Cove does not discover devices. You list them in two JSON files, and the server
 reads them when it starts:
@@ -64,7 +65,7 @@ The server validates both files at startup and refuses to start if one is wrong:
 
 ## Try it without hardware
 
-With the local broker running (see the [README](../../README.md#develop)), you can play a
+With the local broker running (see the [README](../README.md#develop)), you can play a
 device by hand using `mosquitto_pub` inside the broker container:
 
 ```bash
@@ -80,7 +81,23 @@ The dashboard updates as soon as each message arrives.
 
 ## Good to know
 
-- Control Cove keeps the latest values in memory only. After a restart, every device is
-  blank until it publishes again.
-- Want to change how devices are handled in code? See
-  [Architecture](../development/architecture.md#devices).
+Control Cove keeps the latest values in memory only. After a restart, every device is
+blank until it publishes again.
+
+## How it works
+
+- `server/src/domain/devices.ts` loads both JSON files, validates them with zod at
+  startup and exports typed `switches` / `sensors` arrays plus `findSwitchById(id)` /
+  `findSensorById(id)`.
+- Everything imports from `devices.ts`, never the JSON files directly.
+- The numeric `id` is the key across REST, socket events and the state maps.
+
+### Sensor `device_id` stays on the server
+
+Sensor payloads may carry an optional `device_id`. `DeviceService` stores it (falling
+back to the topic when the device sends none) on its `SensorReading`, readable with
+`getSensorReading(id)`, for logging and for `get_sensor`. It is deliberately left out of
+`SensorDto`, so it never reaches the browser.
+
+Switches have no `device_id`: the old value was only a substring of `stateTopic`, which
+`findSwitchById(id)` already provides.

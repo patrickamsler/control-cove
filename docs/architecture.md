@@ -65,7 +65,7 @@ Every adapter points at `DeviceService`. No two adapters talk to each other.
   `updateSwitch` payloads.
 - **`http/routes`**: `GET /api/switches` and `GET /api/sensors`. `http/openapi.ts`
   builds the OpenAPI document served at `/api-docs` (UI) and `/api-docs.json`.
-- **`mcp/`**: the tools and resources for AI agents. See [MCP internals](mcp.md).
+- **`mcp/`**: the tools and resources for AI agents. See [MCP](mcp.md#how-it-works).
 
 ### Wiring order in `index.ts`
 
@@ -87,7 +87,7 @@ broker.
 
 The socket and MQTT adapters handle bad input the same way: `safeParse`, `logger.error`,
 `return`. Nobody is waiting on a malformed frame, so dropping it is enough. MCP is
-different, because an agent _is_ waiting; see [MCP internals](mcp.md#errors-are-answers).
+different, because an agent _is_ waiting; see [MCP](mcp.md#errors-are-answers).
 
 ## Contracts
 
@@ -116,25 +116,8 @@ the DTOs and stay inside the server.
 
 ## Devices
 
-The user-facing side (file format, payloads) is in the [devices guide](../guides/devices.md).
-In code:
-
-- `domain/devices.ts` loads `sensor-config.json` and `switch-config.json`, validates
-  them with zod at startup (unique ids, non-empty topics) and exports typed `switches` /
-  `sensors` arrays plus `findSwitchById(id)` / `findSensorById(id)`.
-- Everything imports from `devices.ts`, never the JSON files directly.
-- The numeric `id` is the key across REST, socket events and the state maps. It is
-  unique only **within** a device type.
-
-### Sensor `device_id` stays on the server
-
-Sensor payloads may carry an optional `device_id`. `DeviceService` stores it (falling
-back to the topic when the device sends none) on its `SensorReading`, readable with
-`getSensorReading(id)`, for logging and for `get_sensor`. It is deliberately left out of
-`SensorDto`, so it never reaches the browser.
-
-Switches have no `device_id`: the old value was only a substring of `stateTopic`, which
-`findSwitchById(id)` already provides.
+How devices are configured and loaded, including why `device_id` never reaches the
+browser, is in [Devices](devices.md#how-it-works).
 
 ## Client
 

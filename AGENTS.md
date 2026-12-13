@@ -32,22 +32,22 @@ npm run format                             # prettier (also runs on commit)
 
 ## Docs — read the one matching your task
 
-- [`docs/development/architecture.md`](docs/development/architecture.md) — data flow,
-  server wiring order, socket/DTO contracts, adding a device, client structure.
-- [`docs/development/mcp.md`](docs/development/mcp.md) — the `/mcp` tools, `set_switch`
-  confirmation, origin guard, Inspector.
-- [`docs/development/testing.md`](docs/development/testing.md) — writing or debugging
-  tests, mocks, fixtures.
-- [`docs/development/build.md`](docs/development/build.md) — resolution errors, stale
-  client code, tsconfig or Vite config changes.
-- [`docs/development/docker-image.md`](docs/development/docker-image.md) — Dockerfile,
-  static serving, logging.
-- [`docs/development/releases.md`](docs/development/releases.md) — release workflow,
-  version tags, Docker Hub publishing.
-- [`docs/guides/configuration.md`](docs/guides/configuration.md) — every environment
-  variable; add a new one to its table.
-- `docs/guides/` — user-facing how-tos; update the matching one when behaviour users see
-  changes.
+Each page opens with the how-to and ends with "How it works"; keep both halves current.
+
+- [`docs/architecture.md`](docs/architecture.md) — data flow, server wiring order,
+  socket/DTO contracts, client structure.
+- [`docs/devices.md`](docs/devices.md) — device config files, MQTT payloads,
+  `devices.ts`, sensor `device_id`.
+- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools, `set_switch` confirmation, origin
+  guard, Inspector.
+- [`docs/configuration.md`](docs/configuration.md) — every environment variable; add a
+  new one to its table.
+- [`docs/deployment.md`](docs/deployment.md) — Dockerfile, static serving, logging,
+  release workflow.
+- [`docs/build.md`](docs/build.md) — resolution errors, stale client code, tsconfig or
+  Vite config changes.
+- [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.
+- [`docs/api.md`](docs/api.md) — REST endpoints and Swagger.
 
 ## Agent skills
 
