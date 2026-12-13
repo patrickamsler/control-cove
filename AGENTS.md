@@ -32,9 +32,8 @@ npm run format                             # prettier (also runs on commit)
 
 ## Docs — read the one matching your task
 
-Each page opens with the how-to and ends with "How it works". The reason behind a piece of
-code belongs in a comment beside it; a doc holds only what no single file shows, and a
-decision about code that does not exist goes in `docs/adr/`.
+The reason behind a piece of code belongs in a comment beside it; a doc holds only what
+no single file shows, and a decision about code that does not exist goes in `docs/adr/`.
 
 - [`docs/architecture.md`](docs/architecture.md) — data flow, the layer rule,
   socket/DTO contracts.
