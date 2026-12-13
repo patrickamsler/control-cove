@@ -176,8 +176,8 @@ describe("MqttDeviceGateway.sendSwitchCommand", () => {
     );
   });
 
-  it("is reached through DeviceService.setSwitch", () => {
-    ctx.deviceService.setSwitch(10, true);
+  it("is reached through DeviceService.commandSwitch", () => {
+    void ctx.deviceService.commandSwitch(10, true);
 
     expect(ctx.publishMessage).toHaveBeenCalledExactlyOnceWith(
       "shellies/lamp/relay/0/command",

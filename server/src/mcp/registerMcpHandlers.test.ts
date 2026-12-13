@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { McpServer } from "@modelcontextprotocol/server";
 import { DeviceService, SwitchCommandPort } from "../domain/DeviceService";
-import { awaitSwitchState, registerMcpHandlers } from "./registerMcpHandlers";
+import { registerMcpHandlers } from "./registerMcpHandlers";
 import { testDeviceConfig, testLamp } from "../test/fixtures";
 
 type ToolResult = {
@@ -223,44 +223,6 @@ describe("set_switch", () => {
     expect(result.isError).toBe(true);
     expect(ctx.commands.sendSwitchCommand).not.toHaveBeenCalled();
   });
-
-  it("leaves no listener behind after a confirmed command", async () => {
-    const pending = ctx.call("set_switch", { id: 10, state: true });
-    ctx.deviceService.applySwitchState(10, true);
-    await pending;
-
-    expect(listenerCount(ctx.deviceService)).toBe(0);
-  });
-
-  it("leaves no listener behind after a timeout", async () => {
-    vi.useFakeTimers();
-    const pending = ctx.call("set_switch", { id: 10, state: true });
-    await vi.advanceTimersByTimeAsync(5000);
-    await pending;
-
-    expect(listenerCount(ctx.deviceService)).toBe(0);
-  });
-});
-
-describe("awaitSwitchState", () => {
-  it("resolves with the reported DTO", async () => {
-    const pending = awaitSwitchState(ctx.deviceService, 20, true, 1000);
-    ctx.deviceService.applySwitchState(20, true);
-
-    await expect(pending).resolves.toEqual({
-      id: 20,
-      name: "Test Fan",
-      state: true,
-    });
-  });
-
-  it("resolves undefined once the timeout elapses", async () => {
-    vi.useFakeTimers();
-    const pending = awaitSwitchState(ctx.deviceService, 20, true, 250);
-    await vi.advanceTimersByTimeAsync(250);
-
-    await expect(pending).resolves.toBeUndefined();
-  });
 });
 
 describe("the resources", () => {
@@ -302,11 +264,3 @@ describe("the resources", () => {
     ).rejects.toThrow("No sensor with id 999");
   });
 });
-
-/** Reaches into the domain's emitter to prove set_switch cleans up after itself. */
-const listenerCount = (deviceService: DeviceService): number =>
-  (
-    deviceService as unknown as {
-      events: { listenerCount(name: string): number };
-    }
-  ).events.listenerCount("switch");

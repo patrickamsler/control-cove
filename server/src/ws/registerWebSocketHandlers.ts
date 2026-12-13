@@ -34,6 +34,8 @@ export function registerWebSocketHandlers(
       return;
     }
     logger.info("Received switch command", command.data);
-    deviceService.setSwitch(command.data.id, command.data.state);
+    // The dashboard shows the Switch's own report when it arrives, so nothing here
+    // waits for the outcome; DeviceService logs an unconfirmed Command.
+    void deviceService.commandSwitch(command.data.id, command.data.state);
   });
 }
