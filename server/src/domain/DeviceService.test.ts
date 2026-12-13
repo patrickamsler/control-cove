@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeviceService, SwitchCommandPort } from "./DeviceService";
-
-// Use the test fixtures instead of the real device configuration.
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig, testFan } from "../test/fixtures";
 
 const setup = () => {
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
-  return { commands, deviceService: new DeviceService(commands) };
+  return {
+    commands,
+    deviceService: new DeviceService(testDeviceConfig, commands),
+  };
 };
 
 let ctx: ReturnType<typeof setup>;
@@ -130,7 +129,7 @@ describe("DeviceService.setSwitch", () => {
     ctx.deviceService.setSwitch(20, true);
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
-      20,
+      testFan,
       true,
     );
   });

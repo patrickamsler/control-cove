@@ -4,10 +4,7 @@ import { AddressInfo } from "net";
 import { Server } from "http";
 import { DeviceService, SwitchCommandPort } from "../domain/DeviceService";
 import { createMcpRouter } from "./routes";
-
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig } from "../test/fixtures";
 
 /**
  * Driven over a real socket rather than a mocked transport: the point of these tests
@@ -16,7 +13,7 @@ vi.mock("../domain/devices", async () =>
  */
 const setup = async () => {
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
-  const deviceService = new DeviceService(commands);
+  const deviceService = new DeviceService(testDeviceConfig, commands);
 
   const app = express();
   app.use(express.json());

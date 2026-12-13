@@ -4,10 +4,7 @@ import { DeviceService, SwitchCommandPort } from "../domain/DeviceService";
 import { createApiRouter } from "./routes";
 import { SensorController } from "./SensorController";
 import { SwitchController } from "./SwitchController";
-
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig } from "../test/fixtures";
 
 const request = {} as Request;
 const response = () =>
@@ -19,7 +16,7 @@ let deviceService: DeviceService;
 
 beforeEach(() => {
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
-  deviceService = new DeviceService(commands);
+  deviceService = new DeviceService(testDeviceConfig, commands);
 });
 
 describe("SwitchController", () => {

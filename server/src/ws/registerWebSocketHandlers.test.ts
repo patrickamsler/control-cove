@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeviceService, SwitchCommandPort } from "../domain/DeviceService";
 import { WebSocketService } from "./WebSocketService";
 import { registerWebSocketHandlers } from "./registerWebSocketHandlers";
-
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig, testLamp } from "../test/fixtures";
 
 const setup = () => {
   const emit = vi.fn();
@@ -23,7 +20,7 @@ const setup = () => {
   } as unknown as WebSocketService;
 
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
-  const deviceService = new DeviceService(commands);
+  const deviceService = new DeviceService(testDeviceConfig, commands);
   registerWebSocketHandlers(webSocketService, deviceService);
 
   return {
@@ -119,7 +116,7 @@ describe("the switchCommand event", () => {
     ctx.switchCommand({ id: 10, state: true });
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
-      10,
+      testLamp,
       true,
     );
   });

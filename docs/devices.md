@@ -104,6 +104,7 @@ blank until it publishes again.
 
 ## How it works
 
-Code reads the device lists through `server/src/domain/devices.ts`, never from the JSON
-files directly. The comments there, in `mqtt/payloads.ts` and in `DeviceService.ts`
-explain the rest, including why a sensor's Hardware id (`device_id`) never reaches the browser.
+`server/src/index.ts` validates the JSON files once at startup with `parseDeviceConfig`
+(in `server/src/domain/devices.ts`) and passes the result to `DeviceService` and the MQTT
+gateway; no other code reads the files. The comments in `devices.ts`, `mqtt/payloads.ts`
+and `DeviceService.ts` explain the rest, including why a sensor's Hardware id (`device_id`) never reaches the browser.

@@ -46,4 +46,4 @@ The emitted code is unchanged: still CommonJS, since `server/package.json` has n
 `"type": "module"`. The `require` condition supplies the `.d.cts` types.
 
 The one visible side effect: dynamic `import()` specifiers need explicit `.js`
-extensions. That is why the `vi.mock` one-liners read `'../test/fixtures.js'`.
+extensions, as in `await import('./module.js')`, even when the source file is `.ts`.
