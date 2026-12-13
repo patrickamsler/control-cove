@@ -31,8 +31,12 @@ Whether a Switch is on or off, as last reported by the Switch itself. A Switch t
 _Avoid_: Status
 
 **Command**:
-A request for a Switch to turn on or off. A Command does not change the State; only the Switch's own report does.
+A request for a Switch to turn on or off. A Command does not change the State; only the Switch's own report does. A Command ends confirmed, unconfirmed, or refused for an unknown Switch id.
 _Avoid_: Toggle, action
+
+**Confirmation**:
+A Switch's report of the State it was just commanded into, arriving within the time Control Cove waits for it. A Command with no Confirmation in time is _unconfirmed_: it was still sent, and the Switch may yet act on it or be offline.
+_Avoid_: Ack, acknowledgement, timed out, failed
 
 ## Sensors
 

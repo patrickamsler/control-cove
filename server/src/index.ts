@@ -31,7 +31,9 @@ const httpServer = createServer(app);
 const deviceConfig = parseDeviceConfig(switchConfig, sensorConfig);
 const mqttClient = new MqttClient();
 const mqttDeviceGateway = new MqttDeviceGateway(mqttClient, deviceConfig);
-const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway);
+const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway, {
+  commandTimeoutMs: Number(process.env.COMMAND_TIMEOUT_MS) || undefined,
+});
 const webSocketService = new WebSocketService(httpServer);
 
 const API_ROOT = "/api";

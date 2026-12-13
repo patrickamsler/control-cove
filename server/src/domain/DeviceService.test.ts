@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeviceService, SwitchCommandPort } from "./DeviceService";
 import { testDeviceConfig, testFan } from "../test/fixtures";
+import logger from "../logger";
 
 const setup = () => {
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
@@ -124,9 +125,20 @@ describe("DeviceService reads", () => {
   });
 });
 
-describe("DeviceService.setSwitch", () => {
-  it("delegates to the command port", () => {
-    ctx.deviceService.setSwitch(20, true);
+describe("DeviceService.commandSwitch", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(logger.warn).mockClear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const fan = { id: 20, name: "Test Fan" };
+
+  it("sends the Command through the port exactly once", () => {
+    void ctx.deviceService.commandSwitch(20, true);
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
       testFan,
@@ -135,18 +147,85 @@ describe("DeviceService.setSwitch", () => {
   });
 
   it("does not change the stored state until the device reports back", () => {
-    ctx.deviceService.setSwitch(20, true);
+    void ctx.deviceService.commandSwitch(20, true);
 
-    expect(ctx.deviceService.getSwitch(20)).toEqual({
-      id: 20,
-      name: "Test Fan",
-    });
+    expect(ctx.deviceService.getSwitch(20)).toEqual(fan);
   });
 
-  it("ignores an unknown switch id without commanding or throwing", () => {
-    expect(() => ctx.deviceService.setSwitch(999, true)).not.toThrow();
+  it("is confirmed by the Switch reporting the commanded State", async () => {
+    const outcome = ctx.deviceService.commandSwitch(20, true);
+    ctx.deviceService.applySwitchState(20, true);
 
+    await expect(outcome).resolves.toEqual({
+      status: "confirmed",
+      switch: { ...fan, state: true },
+    });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("is unconfirmed when no report arrives in time, and warns", async () => {
+    const outcome = ctx.deviceService.commandSwitch(20, true);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(outcome).resolves.toEqual({
+      status: "unconfirmed",
+      switch: fan,
+    });
+    expect(logger.warn).toHaveBeenCalledOnce();
+  });
+
+  it("waits for the timeout it was given", async () => {
+    const deviceService = new DeviceService(testDeviceConfig, ctx.commands, {
+      commandTimeoutMs: 250,
+    });
+    const outcome = deviceService.commandSwitch(20, true);
+    await vi.advanceTimersByTimeAsync(250);
+
+    await expect(outcome).resolves.toMatchObject({ status: "unconfirmed" });
+  });
+
+  it("ignores a report of the opposite State", async () => {
+    const outcome = ctx.deviceService.commandSwitch(20, true);
+    ctx.deviceService.applySwitchState(20, false);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(outcome).resolves.toMatchObject({ status: "unconfirmed" });
+  });
+
+  it("ignores a report from a different Switch", async () => {
+    const outcome = ctx.deviceService.commandSwitch(20, true);
+    ctx.deviceService.applySwitchState(10, true);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(outcome).resolves.toMatchObject({ status: "unconfirmed" });
+  });
+
+  it("does not count a report from before the Command", async () => {
+    ctx.deviceService.applySwitchState(20, true);
+    const outcome = ctx.deviceService.commandSwitch(20, true);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(outcome).resolves.toMatchObject({ status: "unconfirmed" });
+  });
+
+  it("confirms every pending Command for the reported State with one report", async () => {
+    const first = ctx.deviceService.commandSwitch(20, true);
+    const second = ctx.deviceService.commandSwitch(20, true);
+    const off = ctx.deviceService.commandSwitch(20, false);
+    ctx.deviceService.applySwitchState(20, true);
+
+    await expect(first).resolves.toMatchObject({ status: "confirmed" });
+    await expect(second).resolves.toMatchObject({ status: "confirmed" });
+    await vi.advanceTimersByTimeAsync(5000);
+    await expect(off).resolves.toMatchObject({ status: "unconfirmed" });
+  });
+
+  it("refuses an unknown Switch id without commanding or waiting", async () => {
+    const outcome = ctx.deviceService.commandSwitch(999, true);
+
+    await expect(outcome).resolves.toEqual({ status: "unknown-switch" });
     expect(ctx.commands.sendSwitchCommand).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

@@ -1,5 +1,4 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
-import { SwitchDto } from "@control-cove/shared";
 import { DeviceService } from "../domain/DeviceService";
 import {
   emptyInput,
@@ -8,12 +7,6 @@ import {
   switchIdInput,
 } from "./schemas";
 import logger from "../logger";
-
-/** How long set_switch waits for the device to report the state back over MQTT. */
-export const DEFAULT_COMMAND_TIMEOUT_MS = 5000;
-
-const commandTimeoutMs = (): number =>
-  Number(process.env.MCP_COMMAND_TIMEOUT_MS) || DEFAULT_COMMAND_TIMEOUT_MS;
 
 /** A tool result carrying JSON, in both the text and structured forms clients expect. */
 const ok = (payload: unknown) => ({
@@ -26,6 +19,17 @@ const ok = (payload: unknown) => ({
   structuredContent: payload as Record<string, unknown>,
 });
 
+/** An error result for a problem the domain has already logged. */
+const failQuietly = (message: string) => ({
+  isError: true as const,
+  content: [
+    {
+      type: "text" as const,
+      text: message,
+    },
+  ],
+});
+
 /**
  * Unlike the WebSocket adapter, which logs a bad payload and drops it, an MCP tool
  * has a caller waiting for an answer — so problems come back as errors the agent can
@@ -33,48 +37,8 @@ const ok = (payload: unknown) => ({
  */
 const fail = (message: string) => {
   logger.error(`[MCP] ${message}`);
-  return {
-    isError: true,
-    content: [
-      {
-        type: "text" as const,
-        text: message,
-      },
-    ],
-  };
+  return failQuietly(message);
 };
-
-/**
- * Waits for a switch to report the state it was just commanded into.
- *
- * DeviceService.setSwitch is fire-and-forget: the state map only updates when the
- * device publishes back. Resolves true on confirmation, false on timeout. Exported
- * so it can be tested on its own with fake timers.
- */
-export function awaitSwitchState(
-  deviceService: DeviceService,
-  id: number,
-  state: boolean,
-  timeoutMs: number,
-): Promise<SwitchDto | undefined> {
-  return new Promise((resolve) => {
-    let timer: NodeJS.Timeout;
-
-    const dispose = deviceService.onSwitchChanged((data) => {
-      if (data.id !== id || data.state !== state) {
-        return;
-      }
-      clearTimeout(timer);
-      dispose();
-      resolve(data);
-    });
-
-    timer = setTimeout(() => {
-      dispose();
-      resolve(undefined);
-    }, timeoutMs);
-  });
-}
 
 /**
  * Bridges the domain to an MCP server: read tools over the device lists, a write tool
@@ -132,30 +96,21 @@ export function registerMcpHandlers(
       },
     },
     async ({ id, state }) => {
-      const target = deviceService.getSwitch(id);
-      if (!target) {
-        return fail(
-          `No switch with id ${id}. Call list_switches to see the available ids.`,
-        );
+      const outcome = await deviceService.commandSwitch(id, state);
+      switch (outcome.status) {
+        // DeviceService has already logged both of these, so fail() would log twice.
+        case "unknown-switch":
+          return failQuietly(
+            `No switch with id ${id}. Call list_switches to see the available ids.`,
+          );
+        case "unconfirmed":
+          return failQuietly(
+            `Commanded switch ${id} (${outcome.switch.name}) to ${state ? "on" : "off"}, but it did not ` +
+              `report back in time — it may be offline. The command was published.`,
+          );
+        case "confirmed":
+          return ok(outcome.switch);
       }
-
-      const timeoutMs = commandTimeoutMs();
-      // Subscribe before commanding, so a fast device cannot report back first.
-      const confirmed = awaitSwitchState(deviceService, id, state, timeoutMs);
-      deviceService.setSwitch(id, state);
-
-      const result = await confirmed;
-      if (!result) {
-        return fail(
-          `Commanded switch ${id} (${target.name}) to ${state ? "on" : "off"}, but it did not ` +
-            `report back within ${timeoutMs}ms — it may be offline. The command was published.`,
-        );
-      }
-
-      logger.info(
-        `[MCP] Switch ${id} (${target.name}) confirmed ${state ? "on" : "off"}`,
-      );
-      return ok(result);
     },
   );
 

@@ -34,17 +34,17 @@ See [Deployment](deployment.md) for the full setup.
 
 ### Server
 
-| Variable                 | Required | Default                                       | What it does                                                                                            |
-| ------------------------ | -------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `MQTT_URL`               | yes      | —                                             | Address of your MQTT broker, e.g. `mqtt://192.168.1.2:1883`.                                            |
-| `MQTT_USERNAME`          | yes      | —                                             | Broker username. The server refuses to start without one, so set any value if your broker is anonymous. |
-| `MQTT_PASSWORD`          | yes      | —                                             | Broker password. Same rule as the username.                                                             |
-| `HTTP_PORT`              | no       | `8080`                                        | Port for the web UI, API and `/mcp`. Use `3001` in development.                                         |
-| `LOG_PATH`               | no       | `logs` (dev), `/var/log/control-cove` (image) | Folder for the daily log files. Must be writable.                                                       |
-| `LOG_LEVEL`              | no       | `info`                                        | `error`, `warn`, `info` or `debug`.                                                                     |
-| `MCP_ALLOWED_ORIGINS`    | no       | localhost only                                | Comma-separated hostnames whose web pages may call `/mcp`. See [AI agents](mcp.md).                     |
-| `MCP_COMMAND_TIMEOUT_MS` | no       | `5000`                                        | How long `set_switch` waits for a light to confirm.                                                     |
-| `NODE_ENV`               | no       | `production` in the image                     | Not read by Control Cove itself; Express uses it.                                                       |
+| Variable              | Required | Default                                       | What it does                                                                                            |
+| --------------------- | -------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `MQTT_URL`            | yes      | —                                             | Address of your MQTT broker, e.g. `mqtt://192.168.1.2:1883`.                                            |
+| `MQTT_USERNAME`       | yes      | —                                             | Broker username. The server refuses to start without one, so set any value if your broker is anonymous. |
+| `MQTT_PASSWORD`       | yes      | —                                             | Broker password. Same rule as the username.                                                             |
+| `COMMAND_TIMEOUT_MS`  | no       | `5000`                                        | How long Control Cove waits for a Switch to confirm a Command.                                          |
+| `HTTP_PORT`           | no       | `8080`                                        | Port for the web UI, API and `/mcp`. Use `3001` in development.                                         |
+| `LOG_PATH`            | no       | `logs` (dev), `/var/log/control-cove` (image) | Folder for the daily log files. Must be writable.                                                       |
+| `LOG_LEVEL`           | no       | `info`                                        | `error`, `warn`, `info` or `debug`.                                                                     |
+| `MCP_ALLOWED_ORIGINS` | no       | localhost only                                | Comma-separated hostnames whose web pages may call `/mcp`. See [AI agents](mcp.md).                     |
+| `NODE_ENV`            | no       | `production` in the image                     | Not read by Control Cove itself; Express uses it.                                                       |
 
 Real environment variables always win over values in `server/.env`.
 

@@ -34,7 +34,7 @@ Read-only resources are also available: `devices://all`, `switch://{id}` and
 
 When the agent switches a light, Control Cove waits until the light itself reports its new
 state. If the light is unplugged or offline, the agent hears that, instead of a hopeful
-"done". The wait lasts up to 5 seconds; change it with `MCP_COMMAND_TIMEOUT_MS` (see
+"done". The wait lasts up to 5 seconds; change it with `COMMAND_TIMEOUT_MS` (see
 [Configuration](configuration.md)).
 
 ## Security

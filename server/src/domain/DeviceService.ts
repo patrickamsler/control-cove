@@ -24,6 +24,29 @@ export interface SensorReading {
   hardwareId?: string;
 }
 
+/** How long a Command waits for its Confirmation unless the constructor is told otherwise. */
+export const DEFAULT_COMMAND_TIMEOUT_MS = 5000;
+
+export interface DeviceServiceOptions {
+  /** How long commandSwitch waits for the Switch to report the commanded State. */
+  commandTimeoutMs?: number;
+}
+
+/**
+ * How a Command ended. Never a failure: an unconfirmed Command was still sent, and
+ * the Switch may yet act on it or be offline.
+ */
+export type CommandOutcome =
+  | { status: "confirmed"; switch: SwitchDto }
+  | { status: "unconfirmed"; switch: SwitchDto }
+  | { status: "unknown-switch" };
+
+/** A Command still waiting for its Confirmation. */
+interface PendingCommand {
+  state: boolean;
+  confirm(switchDto: SwitchDto): void;
+}
+
 /**
  * The layer the HTTP, WebSocket and MCP adapters all sit on top of.
  *
@@ -35,6 +58,10 @@ export class DeviceService {
   private switchStates = new Map<number, boolean>();
   private sensorReadings = new Map<number, SensorReading>();
   private events = new EventEmitter();
+  // Settled directly by applySwitchState rather than by event listeners, so any
+  // number of Commands can wait at once.
+  private pendingCommands = new Map<number, Set<PendingCommand>>();
+  private commandTimeoutMs: number;
   // The only place a Switch id or Sensor id is checked against the config.
   private switchConfigs: Map<number, SwitchConfig>;
   private sensorConfigs: Map<number, SensorConfig>;
@@ -43,12 +70,12 @@ export class DeviceService {
   constructor(
     config: DeviceConfig,
     private commands: SwitchCommandPort,
+    options: DeviceServiceOptions = {},
   ) {
     this.switchConfigs = new Map(config.switches.map((s) => [s.id, s]));
     this.sensorConfigs = new Map(config.sensors.map((s) => [s.id, s]));
-    // The MCP layer adds a short-lived listener per in-flight set_switch call, so
-    // the default cap of 10 would produce spurious leak warnings under concurrency.
-    this.events.setMaxListeners(0);
+    this.commandTimeoutMs =
+      options.commandTimeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
   }
 
   public getSwitches(): SwitchDto[] {
@@ -78,14 +105,50 @@ export class DeviceService {
     return this.sensorReadings.get(id);
   }
 
-  /** Requests a new state for a switch. The state map is only updated once the device reports back. */
-  public setSwitch(id: number, state: boolean): void {
+  /**
+   * Sends a Command and resolves with how it ended; never rejects. The stored State
+   * does not change here: only the Switch's own report does. Callers that do not
+   * care about the outcome may leave the promise unawaited.
+   */
+  public commandSwitch(id: number, state: boolean): Promise<CommandOutcome> {
     const config = this.switchConfigs.get(id);
     if (!config) {
       logger.error(`Ignoring command for unknown switch id ${id}`);
-      return;
+      return Promise.resolve({ status: "unknown-switch" });
     }
-    this.commands.sendSwitchCommand(config, state);
+
+    return new Promise((resolve) => {
+      const pending = this.pendingCommands.get(id) ?? new Set<PendingCommand>();
+      this.pendingCommands.set(id, pending);
+
+      const settle = (outcome: CommandOutcome) => {
+        clearTimeout(timer);
+        pending.delete(command);
+        if (pending.size === 0) {
+          this.pendingCommands.delete(id);
+        }
+        resolve(outcome);
+      };
+      const command: PendingCommand = {
+        state,
+        confirm: (switchDto) =>
+          settle({ status: "confirmed", switch: switchDto }),
+      };
+      const timer = setTimeout(() => {
+        logger.warn(
+          `Switch ${id} (${config.name}) did not confirm ${state ? "on" : "off"} ` +
+            `within ${this.commandTimeoutMs}ms`,
+        );
+        settle({
+          status: "unconfirmed",
+          switch: this.toSwitchDto(config.id, config.name),
+        });
+      }, this.commandTimeoutMs);
+
+      // Registered before sending, so even a synchronous report confirms it.
+      pending.add(command);
+      this.commands.sendSwitchCommand(config, state);
+    });
   }
 
   /** Inbound: a switch reported its state. */
@@ -96,7 +159,12 @@ export class DeviceService {
       return;
     }
     this.switchStates.set(id, state);
-    this.events.emit("switch", this.toSwitchDto(config.id, config.name));
+    const switchDto = this.toSwitchDto(config.id, config.name);
+    // Copied first: confirming removes the Command from the live set.
+    [...(this.pendingCommands.get(id) ?? [])]
+      .filter((command) => command.state === state)
+      .forEach((command) => command.confirm(switchDto));
+    this.events.emit("switch", switchDto);
   }
 
   /** Inbound: a sensor reported a reading. */

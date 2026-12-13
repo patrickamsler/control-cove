@@ -43,6 +43,10 @@ flowchart LR
 transport. `mqtt/`, `http/`, `ws/` and `mcp/` are adapters around it: each one calls
 `DeviceService`, and no adapter calls another.
 
+A Command's Confirmation is tracked in the domain too: `commandSwitch` resolves with
+whether the Switch reported back in time, and each adapter decides whether to wait for
+it. `set_switch` waits; the socket does not.
+
 ## Contracts
 
 - **DTOs are shared, not copied.** `shared/` exports zod schemas and their inferred
