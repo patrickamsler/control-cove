@@ -1,4 +1,4 @@
-# Single image: the Express server also serves the Vite build (see CLAUDE.md).
+# Single image: the Express server also serves the Vite build (see docs/development/docker-image.md).
 # Build for the Pi with:
 #   docker buildx build --platform linux/arm64 -t control-cove:latest --load .
 

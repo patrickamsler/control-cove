@@ -32,15 +32,22 @@ npm run format                             # prettier (also runs on commit)
 
 ## Docs — read the one matching your task
 
-- [`docs/architecture.md`](docs/architecture.md) — data flow, server wiring order,
-  socket/DTO contracts, adding a device, client structure.
-- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools, `set_switch` confirmation, origin
-  guard, Inspector.
-- [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.
-- [`docs/build.md`](docs/build.md) — resolution errors, stale client code, tsconfig or
-  Vite config changes.
-- [`docs/deployment.md`](docs/deployment.md) — Docker image, static serving, logging,
-  environment variables.
+- [`docs/development/architecture.md`](docs/development/architecture.md) — data flow,
+  server wiring order, socket/DTO contracts, adding a device, client structure.
+- [`docs/development/mcp.md`](docs/development/mcp.md) — the `/mcp` tools, `set_switch`
+  confirmation, origin guard, Inspector.
+- [`docs/development/testing.md`](docs/development/testing.md) — writing or debugging
+  tests, mocks, fixtures.
+- [`docs/development/build.md`](docs/development/build.md) — resolution errors, stale
+  client code, tsconfig or Vite config changes.
+- [`docs/development/docker-image.md`](docs/development/docker-image.md) — Dockerfile,
+  static serving, logging.
+- [`docs/development/releases.md`](docs/development/releases.md) — release workflow,
+  version tags, Docker Hub publishing.
+- [`docs/guides/configuration.md`](docs/guides/configuration.md) — every environment
+  variable; add a new one to its table.
+- `docs/guides/` — user-facing how-tos; update the matching one when behaviour users see
+  changes.
 
 ## Agent skills
 
