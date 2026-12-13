@@ -1,52 +1,90 @@
-# Deployment and configuration
+# Deployment
 
-Read before changing the `Dockerfile`, static serving in `server/src/index.ts`, logging,
-or any environment variable.
+This page shows how to run Control Cove for real, for example on a Raspberry Pi next to
+your MQTT broker, and how new versions are released.
 
-## One image, one process
+Control Cove ships as **one Docker image**. A single process serves the dashboard, the
+REST API and the `/mcp` endpoint on one port.
 
-The root `Dockerfile` builds all three packages and copies the Vite output
-(`client/build`, kept off Vite's default `dist` so the existing paths hold) to
-`server/public`, which `server/src/index.ts` serves with `express.static` plus an SPA
-fallback registered **after** `/api` and `/api-docs` so those keep winning. The fallback
-route is `'/*splat'` — Express 5 uses path-to-regexp v8, where Express 4's bare `'*'`
-throws at registration. The static block is guarded by `fs.existsSync`, so `npm run dev`
-without a client build still serves the API alone.
+## Run the published image
 
-## Same-origin client
+Images are published to Docker Hub for `amd64`, `arm64` and `arm/v7` (Raspberry Pi):
 
-Because the client is served same-origin, `VITE_SERVER_URL` is built as the **empty
-string**, and `client/src/api/config.ts` therefore rejects only `undefined`, not `''`.
-`api/socket.ts` must call `io()` with no argument in that case — `io('')` is not the same
-thing. `.dockerignore` excludes `**/.env*` so the local `client/.env` (`localhost:3001`)
-cannot leak in and override the same-origin build.
+```bash
+docker run -d -p 8080:8080 \
+  -e MQTT_URL=mqtt://192.168.1.2:1883 \
+  -e MQTT_USERNAME=me -e MQTT_PASSWORD=secret \
+  -v control-cove-logs:/var/log/control-cove \
+  --restart unless-stopped \
+  patrickamsler/control-cove:latest
+```
 
-## The `shared` symlink
+Then open <http://localhost:8080>. Every setting is listed in
+[Configuration](configuration.md).
 
-The runtime stage preserves the `/app/shared` ↔ `/app/server` layout, because
-`server/node_modules/@control-cove/shared` is a **symlink** to `../../../shared` created
-by the `file:` dependency; `COPY` dereferences symlinks, so the Dockerfile re-creates it
-explicitly. `npm ci --prefix shared` builds `shared` on its own via its `prepare` script,
-and `npm prune --omit=dev` runs only _after_ every build, since that build needs its
-devDep `typescript`.
+Tags: `latest` follows `main`; `X.Y.Z` pins a release.
 
-## Logging
+> The published image contains the sample device list. To see your own lights and
+> sensors, build your own image (below).
 
-`server/src/logger.ts` (winston) writes to the console unconditionally (so `docker logs`
-shows something) and always writes daily-rotated files under `LOG_PATH` — the container
-needs that directory writable.
+## Build your own image
 
-## Environment variables
+Edit the [device files](devices.md), then build from the repo root:
 
-Env files are gitignored; `.env` and `.env.production` exist in both `client/` and
-`server/`. `dotenv.config()` never overrides real environment variables, so the image
-carries no `.env`.
+```bash
+docker build -t control-cove:latest .
+```
 
-- `server/.env`: `HTTP_PORT`, `MQTT_URL`, `MQTT_USERNAME`, `MQTT_PASSWORD`, `NODE_ENV`,
-  `LOG_PATH`, optional `LOG_LEVEL`, optional `MCP_ALLOWED_ORIGINS` (comma-separated
-  hostnames allowed to call `/mcp` from a browser; localhost is always allowed) and
-  optional `MCP_COMMAND_TIMEOUT_MS` (default 5000).
-- `client/.env`: `VITE_SERVER_URL` — `api/config.ts` throws at import if unset. Vite
-  only exposes variables prefixed `VITE_`.
+Building on a Mac for a Raspberry Pi? Cross-build for the Pi's architecture:
 
-A new variable belongs in this list and in the README's Configuration section.
+```bash
+docker buildx build --platform linux/arm64 -t control-cove:latest --load .
+```
+
+Run it with the same `docker run` command as above, using `control-cove:latest` as the
+image name.
+
+## Run the app and a broker together
+
+`docker/docker-compose.yaml` starts Control Cove next to a local Mosquitto broker. It is
+handy for trying things out:
+
+```bash
+docker compose -f docker/docker-compose.yaml up --build
+```
+
+The bundled broker accepts anyone, so keep it off untrusted networks.
+
+## Logs
+
+Logs go to the container output (`docker logs control-cove`) and to daily files in
+`/var/log/control-cove`. Mount a volume there, as in the example above, to keep them
+across restarts.
+
+## Hosting the client separately
+
+By default the dashboard talks to the server it was loaded from. If you host the client
+somewhere else, build the image with
+`--build-arg VITE_SERVER_URL=https://your-server`.
+
+## How releases work
+
+Merge to `main` and a new version is tagged and published automatically. The commit
+messages decide the version number, which is why commits must be
+[conventional](https://www.conventionalcommits.org) (a commitlint hook checks them).
+
+| Commit message contains | Version bump |
+| ----------------------- | ------------ |
+| `BREAKING CHANGE`       | major        |
+| `feat:`                 | minor        |
+| `fix:` or anything else | patch        |
+
+The workflow, `.github/workflows/release.yml`, runs the tests first, then tags
+`vX.Y.Z` and pushes the image to Docker Hub as `:X.Y.Z` and `:latest` for all three
+platforms.
+
+## How the image works
+
+The `Dockerfile` and `.dockerignore` explain each step in comments: why the client is
+built for the same origin, why the `shared` symlink is re-created, and when dev
+dependencies are pruned.

@@ -32,15 +32,20 @@ npm run format                             # prettier (also runs on commit)
 
 ## Docs — read the one matching your task
 
-- [`docs/architecture.md`](docs/architecture.md) — data flow, server wiring order,
-  socket/DTO contracts, adding a device, client structure.
-- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools, `set_switch` confirmation, origin
-  guard, Inspector.
-- [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.
+The reason behind a piece of code belongs in a comment beside it; a doc holds only what
+no single file shows, and a decision about code that does not exist goes in `docs/adr/`.
+
+- [`docs/architecture.md`](docs/architecture.md) — data flow, the layer rule,
+  socket/DTO contracts.
+- [`docs/devices.md`](docs/devices.md) — device config files and MQTT payloads.
+- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools and how to connect an agent.
+- [`docs/configuration.md`](docs/configuration.md) — every environment variable; add a
+  new one to its table.
+- [`docs/deployment.md`](docs/deployment.md) — Docker image, compose, release workflow.
 - [`docs/build.md`](docs/build.md) — resolution errors, stale client code, tsconfig or
   Vite config changes.
-- [`docs/deployment.md`](docs/deployment.md) — Docker image, static serving, logging,
-  environment variables.
+- [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.
+- [`docs/api.md`](docs/api.md) — REST endpoints and Swagger.
 
 ## Agent skills
 
@@ -55,5 +60,6 @@ npm run format                             # prettier (also runs on commit)
   short, then wait for a yes before installing it.
 - **Commit only when explicitly told to.** Leave finished work staged or in the working
   tree and say it is ready.
-- **Commit messages carry no `Co-Authored-By` or other attribution lines** — the
-  conventional-commit message alone.
+- **Commits and pull requests carry no `Co-Authored-By`, "Generated with" or other
+  attribution lines** — a commit is the conventional-commit message alone, a PR is its
+  description alone.

@@ -16,14 +16,14 @@ export interface SensorReading {
   humidity: number;
   /**
    * The identifier the device reports for itself. Server-internal: it is stored
-   * for logging and for the planned MCP layer, but is not part of SensorDto and
+   * for logging and for the MCP get_sensor tool, but is not part of SensorDto and
    * never reaches the browser. Absent if the device did not send one.
    */
   deviceId?: string;
 }
 
 /**
- * The layer the HTTP, WebSocket and (later) MCP adapters all sit on top of.
+ * The layer the HTTP, WebSocket and MCP adapters all sit on top of.
  *
  * Device identity and names come from the static config; the live values are
  * kept in memory only, so they are empty after a restart until devices publish

@@ -31,7 +31,7 @@ const deviceService = new DeviceService(mqttDeviceGateway);
 const webSocketService = new WebSocketService(httpServer);
 
 const API_ROOT = "/api";
-// In the Docker image the CRA build is copied to server/public, next to dist/.
+// In the Docker image the Vite build is copied to server/public, next to dist/.
 const CLIENT_DIR = path.join(__dirname, "..", "public");
 app.use(cors());
 app.use(express.json());
@@ -41,7 +41,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use("/mcp", createMcpRouter(deviceService));
 
 // Registered last so /api and /api-docs keep winning. Absent in development,
-// where CRA serves the client on its own port.
+// where the Vite dev server serves the client on its own port.
 if (fs.existsSync(CLIENT_DIR)) {
   app.use(express.static(CLIENT_DIR));
   // Express 5 (path-to-regexp v8) has no bare '*' route; '/*splat' is the spelling.
