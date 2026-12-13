@@ -1,7 +1,7 @@
 import React from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Box, CssBaseline, Grid } from "@mui/material";
-import LightControl from "./components/LightControl/LightControl";
+import SwitchControl from "./components/SwitchControl/SwitchControl";
 import SensorDisplay from "./components/SensorDisplay/SensorDisplay";
 import { useDevices } from "./hooks/useDevices";
 
@@ -27,7 +27,7 @@ const App = () => {
       <Box sx={{ p: 2 }}>
         <Grid container spacing={2}>
           <Grid size={6}>
-            <LightControl switches={switches} actionHandler={setSwitch} />
+            <SwitchControl switches={switches} onCommand={setSwitch} />
           </Grid>
           <Grid size={6}>
             <SensorDisplay sensors={sensors} />

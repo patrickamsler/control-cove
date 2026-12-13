@@ -6,12 +6,12 @@ export const testSensors: SensorConfig[] = [
   {
     id: 1,
     name: "Test Livingroom",
-    statusTopic: "devices/livingroom/sensors/status",
+    readingTopic: "devices/livingroom/sensors/status",
   },
   {
     id: 2,
     name: "Test Bathroom",
-    statusTopic: "devices/bathroom/sensors/status",
+    readingTopic: "devices/bathroom/sensors/status",
   },
 ];
 

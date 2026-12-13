@@ -80,11 +80,11 @@ describe("DeviceService reads", () => {
     });
   });
 
-  it("keeps deviceId out of the sensor DTO but available internally", () => {
+  it("keeps hardwareId out of the sensor DTO but available internally", () => {
     ctx.deviceService.applySensorReading(1, {
       temperature: 21.5,
       humidity: 48,
-      deviceId: "A001",
+      hardwareId: "A001",
     });
 
     expect(ctx.deviceService.getSensor(1)).toEqual({
@@ -96,18 +96,18 @@ describe("DeviceService reads", () => {
     expect(ctx.deviceService.getSensorReading(1)).toEqual({
       temperature: 21.5,
       humidity: 48,
-      deviceId: "A001",
+      hardwareId: "A001",
     });
   });
 
-  it("does not leak deviceId through a change notification either", () => {
+  it("does not leak hardwareId through a change notification either", () => {
     const onSensor = vi.fn();
     ctx.deviceService.onSensorChanged(onSensor);
 
     ctx.deviceService.applySensorReading(1, {
       temperature: 21.5,
       humidity: 48,
-      deviceId: "A001",
+      hardwareId: "A001",
     });
 
     expect(onSensor).toHaveBeenCalledExactlyOnceWith({

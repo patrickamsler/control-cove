@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Sensor status topics carry JSON. `device_id` is the identifier the device
- * reports for itself; it is kept server-internal (see DeviceService.SensorReading)
+ * Sensor reading topics carry JSON. `device_id` is the device's Hardware id as it
+ * reports it; it is kept server-internal (see DeviceService.SensorReading)
  * and is deliberately not part of the SensorDto sent to clients.
  */
 export const sensorPayloadSchema = z.object({

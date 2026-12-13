@@ -19,20 +19,21 @@ Add an entry to `switch-config.json`:
 ```json
 {
   "id": 6,
-  "name": "Hallway",
+  "name": "Hallway light",
   "commandTopic": "shellies/shelly1-ABC123/relay/0/command",
   "stateTopic": "shellies/shelly1-ABC123/relay/0"
 }
 ```
 
 - **`id`**: a number, unique among switches.
-- **`name`**: the label shown on the dashboard.
+- **`name`**: the label shown on the dashboard. Name the device, not just its room
+  ("Hallway light", not "Hallway"), so a switch and a sensor in one room stay apart.
 - **`commandTopic`**: Control Cove publishes `on` or `off` here to switch the light.
 - **`stateTopic`**: the device publishes its current state here, as the plain strings
   `on` or `off`. Anything else is ignored.
 
-Until the device reports its state for the first time, the dashboard draws the switch
-as off.
+Until the device reports its state for the first time, the dashboard shows the switch's
+state as unknown (a dash beside its name). You can still switch it.
 
 ## Add a sensor
 
@@ -41,12 +42,15 @@ Add an entry to `sensor-config.json`:
 ```json
 {
   "id": 4,
-  "name": "Hallway",
-  "statusTopic": "devices/hallway/sensors/status"
+  "name": "Hallway climate",
+  "readingTopic": "devices/hallway/sensors/status"
 }
 ```
 
-The device publishes JSON readings on `statusTopic`:
+> **Upgrading?** This field used to be called `statusTopic`. Rename it in your
+> `sensor-config.json`, or the server refuses to start.
+
+The device publishes JSON readings on `readingTopic`:
 
 ```json
 { "temperature": 21.5, "humidity": 48 }
@@ -81,7 +85,7 @@ docker exec mosquitto mosquitto_pub -t devices/livingroom/sensors/status \
   -m '{"temperature": 21.5, "humidity": 48}'
 ```
 
-Click the "Dining Room" switch, and the watcher shows the command the server sent:
+Click the "Dining Room light" switch, and the watcher shows the command the server sent:
 
 ```text
 shellies/shelly1-C45BBE4744D5/relay/0/command on
@@ -102,4 +106,4 @@ blank until it publishes again.
 
 Code reads the device lists through `server/src/domain/devices.ts`, never from the JSON
 files directly. The comments there, in `mqtt/payloads.ts` and in `DeviceService.ts`
-explain the rest, including why a sensor's `device_id` never reaches the browser.
+explain the rest, including why a sensor's Hardware id (`device_id`) never reaches the browser.

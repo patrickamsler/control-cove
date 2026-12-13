@@ -75,7 +75,7 @@ describe("MqttDeviceGateway sensor payloads", () => {
     expect(ctx.deviceService.getSensorReading(1)).toEqual({
       temperature: 20,
       humidity: 40,
-      deviceId: "A001",
+      hardwareId: "A001",
     });
     expect(ctx.deviceService.getSensor(1)).toEqual({
       id: 1,
@@ -91,7 +91,7 @@ describe("MqttDeviceGateway sensor payloads", () => {
       '{"temperature":20,"humidity":40}',
     );
 
-    expect(ctx.deviceService.getSensorReading(1)?.deviceId).toBe(
+    expect(ctx.deviceService.getSensorReading(1)?.hardwareId).toBe(
       "devices/livingroom/sensors/status",
     );
   });
@@ -105,7 +105,7 @@ describe("MqttDeviceGateway sensor payloads", () => {
     expect(ctx.deviceService.getSensorReading(1)).toEqual({
       temperature: 20,
       humidity: 40,
-      deviceId: "devices/livingroom/sensors/status",
+      hardwareId: "devices/livingroom/sensors/status",
     });
   });
 

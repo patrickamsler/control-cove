@@ -25,7 +25,7 @@ kitchen light."_
 | --------------- | ----------------------------------------------------------- |
 | `list_switches` | lists every switch with its id, name and latest known state |
 | `get_switch`    | reads one switch by id                                      |
-| `set_switch`    | turns a light on or off, and waits for the light to confirm |
+| `set_switch`    | turns a switch on or off, and waits for it to confirm       |
 | `list_sensors`  | lists every sensor with its latest temperature and humidity |
 | `get_sensor`    | reads one sensor by id                                      |
 
