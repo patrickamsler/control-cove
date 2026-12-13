@@ -33,8 +33,10 @@ Tests that touch devices construct `DeviceService` (and `MqttDeviceGateway`) wit
 `testDeviceConfig` from `src/test/fixtures.ts`, so they keep passing when the real device
 lists change. Nothing needs mocking: the config is passed in, never imported.
 
-### Socket behaviour goes in `registerWebSocketHandlers`
+### Socket behaviour is tested over a real socket
 
-`WebSocketService` has no tests: it creates a socket.io `Server` in its constructor and
-gives no way to inject a fake. Its logic lives in `registerWebSocketHandlers`, which is
-tested against a fake, so put new socket behaviour there.
+`ws/socketAdapter.test.ts` starts `startSocketAdapter` on an HTTP server on a random port
+and talks to it with a real `socket.io-client`, so event names and payloads are tested as
+they travel. Call `close()` on the adapter after each test. To check that the server
+ignored an inbound event, send a valid one after it and wait for that: events on one
+socket are handled in order.
