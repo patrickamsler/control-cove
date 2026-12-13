@@ -46,6 +46,7 @@ no single file shows, and a decision about code that does not exist goes in `doc
   Vite config changes.
 - [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.
 - [`docs/api.md`](docs/api.md) — REST endpoints and Swagger.
+- [`docs/code-review.md`](docs/code-review.md) — on-demand Claude PR reviews.
 
 ## Agent skills
 

@@ -68,6 +68,7 @@ Run the tests with `npm test`. Every other script is in `package.json`.
 | understand how the code fits together  | [Architecture](docs/architecture.md)   |
 | fix a build or module-resolution error | [Build](docs/build.md)                 |
 | write or debug a test                  | [Testing](docs/testing.md)             |
+| get a Claude review on a pull request  | [Code review](docs/code-review.md)     |
 | learn the words we use                 | [Glossary](GLOSSARY.md)                |
 
 Each page starts with the how-to and ends with a "How it works" section for contributors.
