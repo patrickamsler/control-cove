@@ -40,9 +40,9 @@ Add an entry to `sensor-config.json`:
 
 ```json
 {
-  "id": 3,
-  "name": "Bedroom",
-  "statusTopic": "devices/bedroom/sensors/status"
+  "id": 4,
+  "name": "Hallway",
+  "statusTopic": "devices/hallway/sensors/status"
 }
 ```
 
