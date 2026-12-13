@@ -50,6 +50,9 @@ Open <http://localhost:3000>. The client reloads as you edit, and so does the se
 To connect to your real broker instead, change `MQTT_URL` and the credentials in
 `server/.env` (see [Configuration](docs/configuration.md)).
 
+No devices yet? [Play them by hand](docs/devices.md#try-it-without-hardware) with
+`mosquitto_pub`, and watch the commands the dashboard sends.
+
 Run the tests with `npm test`. Every other script is in `package.json`.
 
 ## Where to go next

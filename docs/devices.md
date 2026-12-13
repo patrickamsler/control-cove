@@ -64,19 +64,34 @@ The server validates both files at startup and refuses to start if one is wrong:
 
 ## Try it without hardware
 
-With the local broker running (see the [README](../README.md#develop-locally)), you can play a
-device by hand using `mosquitto_pub` inside the broker container:
+You don't need real devices: play them by hand with the Mosquitto tools inside the
+local broker container (see the [README](../README.md#develop-locally)). Use the topics
+from your device files; the examples below use the sample devices.
+
+Watch everything on the broker in a second terminal:
 
 ```bash
-# a sensor reading
-docker exec mosquitto mosquitto_pub -t devices/livingroom/sensors/status \
-  -m '{"temperature": 21.5, "humidity": 48}'
-
-# a light reporting that it is on
-docker exec mosquitto mosquitto_pub -t shellies/shelly1-C45BBE4744D5/relay/0 -m on
+docker exec mosquitto mosquitto_sub -t '#' -v
 ```
 
-The dashboard updates as soon as each message arrives.
+Send a sensor reading, and the dashboard shows it straight away:
+
+```bash
+docker exec mosquitto mosquitto_pub -t devices/livingroom/sensors/status \
+  -m '{"temperature": 21.5, "humidity": 48}'
+```
+
+Click the "Dining Room" switch, and the watcher shows the command the server sent:
+
+```text
+shellies/shelly1-C45BBE4744D5/relay/0/command on
+```
+
+The switch only moves once the device confirms, so answer as the device would:
+
+```bash
+docker exec mosquitto mosquitto_pub -t shellies/shelly1-C45BBE4744D5/relay/0 -m on
+```
 
 ## Good to know
 
