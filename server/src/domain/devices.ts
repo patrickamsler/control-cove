@@ -1,6 +1,4 @@
 import { z } from "zod";
-import switchConfig from "./switch-config.json";
-import sensorConfig from "./sensor-config.json";
 
 const topic = z.string().trim().min(1);
 
@@ -19,6 +17,12 @@ const sensorConfigSchema = z.object({
 
 export type SwitchConfig = z.infer<typeof switchConfigSchema>;
 export type SensorConfig = z.infer<typeof sensorConfigSchema>;
+
+/** The configured Devices, validated. DeviceService and the MQTT gateway receive it from index.ts. */
+export interface DeviceConfig {
+  switches: SwitchConfig[];
+  sensors: SensorConfig[];
+}
 
 /** Ids are the key used across REST, socket events and the state maps, so they must be unique. */
 const uniqueIds =
@@ -74,21 +78,17 @@ const parse = <T extends { id: number }>(
   return result.data;
 };
 
-export const switches: SwitchConfig[] = parse(
-  switchConfigSchema,
-  switchConfig,
-  "switch",
-);
-export const sensors: SensorConfig[] = parse(
-  sensorConfigSchema,
-  sensorConfig,
-  "sensor",
-);
-
-export function findSwitchById(id: number): SwitchConfig | undefined {
-  return switches.find((s) => s.id === id);
-}
-
-export function findSensorById(id: number): SensorConfig | undefined {
-  return sensors.find((s) => s.id === id);
+/**
+ * Validates the raw contents of switch-config.json and sensor-config.json. An
+ * invalid list throws, naming each offending Device, so a bad config stops the
+ * server at startup instead of surfacing later as an unknown id.
+ */
+export function parseDeviceConfig(
+  rawSwitches: unknown,
+  rawSensors: unknown,
+): DeviceConfig {
+  return {
+    switches: parse(switchConfigSchema, rawSwitches, "switch"),
+    sensors: parse(sensorConfigSchema, rawSensors, "sensor"),
+  };
 }

@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeviceService } from "../domain/DeviceService";
 import { MqttClient } from "./MqttClient";
 import { MqttDeviceGateway } from "./MqttDeviceGateway";
-
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig, testLamp, testFan } from "../test/fixtures";
 
 const setup = () => {
   const publishMessage = vi.fn();
@@ -19,8 +16,8 @@ const setup = () => {
     ),
   } as unknown as MqttClient;
 
-  const gateway = new MqttDeviceGateway(mqttClient);
-  const deviceService = new DeviceService(gateway);
+  const gateway = new MqttDeviceGateway(mqttClient, testDeviceConfig);
+  const deviceService = new DeviceService(testDeviceConfig, gateway);
   gateway.start(deviceService);
 
   return {
@@ -162,7 +159,7 @@ describe("MqttDeviceGateway switch payloads", () => {
 
 describe("MqttDeviceGateway.sendSwitchCommand", () => {
   it('publishes "on" to the command topic of the addressed switch', () => {
-    ctx.gateway.sendSwitchCommand(10, true);
+    ctx.gateway.sendSwitchCommand(testLamp, true);
 
     expect(ctx.publishMessage).toHaveBeenCalledExactlyOnceWith(
       "shellies/lamp/relay/0/command",
@@ -171,18 +168,12 @@ describe("MqttDeviceGateway.sendSwitchCommand", () => {
   });
 
   it('publishes "off" when the requested state is false', () => {
-    ctx.gateway.sendSwitchCommand(20, false);
+    ctx.gateway.sendSwitchCommand(testFan, false);
 
     expect(ctx.publishMessage).toHaveBeenCalledExactlyOnceWith(
       "shellies/fan/relay/0/command",
       "off",
     );
-  });
-
-  it("ignores an unknown switch id without publishing or throwing", () => {
-    expect(() => ctx.gateway.sendSwitchCommand(999, true)).not.toThrow();
-
-    expect(ctx.publishMessage).not.toHaveBeenCalled();
   });
 
   it("is reached through DeviceService.setSwitch", () => {

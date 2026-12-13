@@ -3,7 +3,7 @@ import {
   SensorReading,
   SwitchCommandPort,
 } from "../domain/DeviceService";
-import { findSwitchById, sensors, switches } from "../domain/devices";
+import { DeviceConfig, SwitchConfig } from "../domain/devices";
 import { MqttClient } from "./MqttClient";
 import { sensorPayloadSchema, switchPayloadSchema } from "./payloads";
 import logger from "../logger";
@@ -13,7 +13,10 @@ import logger from "../logger";
  * into readings, and turns outbound switch commands into published messages.
  */
 export class MqttDeviceGateway implements SwitchCommandPort {
-  constructor(private mqttClient: MqttClient) {}
+  constructor(
+    private mqttClient: MqttClient,
+    private config: DeviceConfig,
+  ) {}
 
   /**
    * Subscribes to every configured device topic. Called after the broker
@@ -21,7 +24,7 @@ export class MqttDeviceGateway implements SwitchCommandPort {
    * command port, hence the two-step wiring).
    */
   public start(deviceService: DeviceService): void {
-    sensors.forEach((sensor) => {
+    this.config.sensors.forEach((sensor) => {
       this.mqttClient.subscribeToTopic(sensor.readingTopic, (message) => {
         const reading = this.parseSensorPayload(sensor.readingTopic, message);
         if (reading) {
@@ -29,7 +32,7 @@ export class MqttDeviceGateway implements SwitchCommandPort {
         }
       });
     });
-    switches.forEach((switchConfig) => {
+    this.config.switches.forEach((switchConfig) => {
       this.mqttClient.subscribeToTopic(switchConfig.stateTopic, (message) => {
         const payload = switchPayloadSchema.safeParse(message);
         if (!payload.success) {
@@ -43,12 +46,7 @@ export class MqttDeviceGateway implements SwitchCommandPort {
     });
   }
 
-  public sendSwitchCommand(switchId: number, state: boolean): void {
-    const switchConfig = findSwitchById(switchId);
-    if (!switchConfig) {
-      logger.error(`Cannot send command to unknown switch id ${switchId}`);
-      return;
-    }
+  public sendSwitchCommand(switchConfig: SwitchConfig, state: boolean): void {
     this.mqttClient.publishMessage(
       switchConfig.commandTopic,
       state ? "on" : "off",

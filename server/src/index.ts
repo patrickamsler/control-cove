@@ -6,6 +6,9 @@ import { createServer } from "http";
 import * as dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import { DeviceService } from "./domain/DeviceService";
+import { parseDeviceConfig } from "./domain/devices";
+import switchConfig from "./domain/switch-config.json";
+import sensorConfig from "./domain/sensor-config.json";
 import { MqttClient } from "./mqtt/MqttClient";
 import { MqttDeviceGateway } from "./mqtt/MqttDeviceGateway";
 import { WebSocketService } from "./ws/WebSocketService";
@@ -25,9 +28,10 @@ const httpServer = createServer(app);
 
 // The gateway is the domain's command port, and needs the service to push
 // inbound readings into — so it is constructed first and started last.
+const deviceConfig = parseDeviceConfig(switchConfig, sensorConfig);
 const mqttClient = new MqttClient();
-const mqttDeviceGateway = new MqttDeviceGateway(mqttClient);
-const deviceService = new DeviceService(mqttDeviceGateway);
+const mqttDeviceGateway = new MqttDeviceGateway(mqttClient, deviceConfig);
+const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway);
 const webSocketService = new WebSocketService(httpServer);
 
 const API_ROOT = "/api";

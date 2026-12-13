@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { McpServer } from "@modelcontextprotocol/server";
 import { DeviceService, SwitchCommandPort } from "../domain/DeviceService";
 import { awaitSwitchState, registerMcpHandlers } from "./registerMcpHandlers";
-
-vi.mock("../domain/devices", async () =>
-  (await import("../test/fixtures.js")).devicesModuleMock(),
-);
+import { testDeviceConfig, testLamp } from "../test/fixtures";
 
 type ToolResult = {
   isError?: boolean;
@@ -48,7 +45,7 @@ const setup = () => {
   } as unknown as McpServer;
 
   const commands: SwitchCommandPort = { sendSwitchCommand: vi.fn() };
-  const deviceService = new DeviceService(commands);
+  const deviceService = new DeviceService(testDeviceConfig, commands);
   registerMcpHandlers(server, deviceService);
 
   return {
@@ -171,7 +168,7 @@ describe("set_switch", () => {
     const result = await pending;
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
-      10,
+      testLamp,
       true,
     );
     expect(result.isError).toBeFalsy();
@@ -212,7 +209,7 @@ describe("set_switch", () => {
     const result = await pending;
 
     expect(ctx.commands.sendSwitchCommand).toHaveBeenCalledExactlyOnceWith(
-      10,
+      testLamp,
       false,
     );
     expect(result.isError).toBe(true);

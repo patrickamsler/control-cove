@@ -1,6 +1,6 @@
 import { EventEmitter } from "events";
 import { SensorDto, SwitchDto } from "@control-cove/shared";
-import { findSensorById, findSwitchById, sensors, switches } from "./devices";
+import { DeviceConfig, SensorConfig, SwitchConfig } from "./devices";
 import logger from "../logger";
 
 /**
@@ -8,7 +8,8 @@ import logger from "../logger";
  * DeviceService itself stays free of any transport.
  */
 export interface SwitchCommandPort {
-  sendSwitchCommand(switchId: number, state: boolean): void;
+  /** Receives the Switch's config, its id already checked, so the port needs no lookup of its own. */
+  sendSwitchCommand(switchConfig: SwitchConfig, state: boolean): void;
 }
 
 export interface SensorReading {
@@ -26,7 +27,7 @@ export interface SensorReading {
 /**
  * The layer the HTTP, WebSocket and MCP adapters all sit on top of.
  *
- * Device identity and names come from the static config; the live values are
+ * Device identity and names come from the config it is given; the live values are
  * kept in memory only, so they are empty after a restart until devices publish
  * again. Unknown values stay *absent* from the DTOs rather than being nulled.
  */
@@ -34,28 +35,41 @@ export class DeviceService {
   private switchStates = new Map<number, boolean>();
   private sensorReadings = new Map<number, SensorReading>();
   private events = new EventEmitter();
+  // The only place a Switch id or Sensor id is checked against the config.
+  private switchConfigs: Map<number, SwitchConfig>;
+  private sensorConfigs: Map<number, SensorConfig>;
 
-  constructor(private commands: SwitchCommandPort) {
+  /** Trusts `config` to be valid: parseDeviceConfig is where it is checked. */
+  constructor(
+    config: DeviceConfig,
+    private commands: SwitchCommandPort,
+  ) {
+    this.switchConfigs = new Map(config.switches.map((s) => [s.id, s]));
+    this.sensorConfigs = new Map(config.sensors.map((s) => [s.id, s]));
     // The MCP layer adds a short-lived listener per in-flight set_switch call, so
     // the default cap of 10 would produce spurious leak warnings under concurrency.
     this.events.setMaxListeners(0);
   }
 
   public getSwitches(): SwitchDto[] {
-    return switches.map((config) => this.toSwitchDto(config.id, config.name));
+    return [...this.switchConfigs.values()].map((config) =>
+      this.toSwitchDto(config.id, config.name),
+    );
   }
 
   public getSensors(): SensorDto[] {
-    return sensors.map((config) => this.toSensorDto(config.id, config.name));
+    return [...this.sensorConfigs.values()].map((config) =>
+      this.toSensorDto(config.id, config.name),
+    );
   }
 
   public getSwitch(id: number): SwitchDto | undefined {
-    const config = findSwitchById(id);
+    const config = this.switchConfigs.get(id);
     return config && this.toSwitchDto(config.id, config.name);
   }
 
   public getSensor(id: number): SensorDto | undefined {
-    const config = findSensorById(id);
+    const config = this.sensorConfigs.get(id);
     return config && this.toSensorDto(config.id, config.name);
   }
 
@@ -66,16 +80,17 @@ export class DeviceService {
 
   /** Requests a new state for a switch. The state map is only updated once the device reports back. */
   public setSwitch(id: number, state: boolean): void {
-    if (!findSwitchById(id)) {
+    const config = this.switchConfigs.get(id);
+    if (!config) {
       logger.error(`Ignoring command for unknown switch id ${id}`);
       return;
     }
-    this.commands.sendSwitchCommand(id, state);
+    this.commands.sendSwitchCommand(config, state);
   }
 
   /** Inbound: a switch reported its state. */
   public applySwitchState(id: number, state: boolean): void {
-    const config = findSwitchById(id);
+    const config = this.switchConfigs.get(id);
     if (!config) {
       logger.error(`Ignoring state report for unknown switch id ${id}`);
       return;
@@ -86,7 +101,7 @@ export class DeviceService {
 
   /** Inbound: a sensor reported a reading. */
   public applySensorReading(id: number, reading: SensorReading): void {
-    const config = findSensorById(id);
+    const config = this.sensorConfigs.get(id);
     if (!config) {
       logger.error(`Ignoring reading for unknown sensor id ${id}`);
       return;

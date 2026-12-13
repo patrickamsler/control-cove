@@ -27,11 +27,11 @@ Both `client/` and `server/` also have `test:watch` and `test:coverage`.
 - `src/test/setup.ts` runs before every test; its comments explain what it mocks and
   why.
 
-### Mocking the device list
+### The device list in tests
 
-Tests that touch devices mock `../domain/devices` with the fixtures in
-`src/test/fixtures.ts`, so they keep passing when the real device lists change. The mock
-path needs its `.js` extension; see [Build](build.md#why-the-server-uses-module-node16).
+Tests that touch devices construct `DeviceService` (and `MqttDeviceGateway`) with
+`testDeviceConfig` from `src/test/fixtures.ts`, so they keep passing when the real device
+lists change. Nothing needs mocking: the config is passed in, never imported.
 
 ### Socket behaviour goes in `registerWebSocketHandlers`
 
