@@ -1,7 +1,7 @@
 # Deployment
 
 This page shows how to run Control Cove for real, for example on a Raspberry Pi next to
-your MQTT broker, and how the image is built and released.
+your MQTT broker, and how new versions are released.
 
 Control Cove ships as **one Docker image**. A single process serves the dashboard, the
 REST API and the `/mcp` endpoint on one port.
@@ -79,59 +79,12 @@ messages decide the version number, which is why commits must be
 | `feat:`                 | minor        |
 | `fix:` or anything else | patch        |
 
-`.github/workflows/release.yml` runs on every push to `main`:
-
-1. Runs the test workflow. Nothing is released if it fails.
-2. Derives the next version from the commit messages since the last tag and pushes the
-   tag as `vX.Y.Z`.
-3. Builds the image for `linux/amd64`, `linux/arm64` and `linux/arm/v7`, with
-   `VITE_SERVER_URL` empty (same origin; see below).
-4. Pushes it to Docker Hub as `patrickamsler/control-cove:X.Y.Z` and
-   `patrickamsler/control-cove:latest`.
-
-The Docker Hub login uses the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository
-secrets.
+The workflow, `.github/workflows/release.yml`, runs the tests first, then tags
+`vX.Y.Z` and pushes the image to Docker Hub as `:X.Y.Z` and `:latest` for all three
+platforms.
 
 ## How the image works
 
-### One image, one process
-
-The root `Dockerfile` builds all three packages. It then copies the Vite output
-(`client/build`) to `server/public`, and the server serves it from there next to the API.
-
-- The client builds to `client/build` instead of Vite's default `dist`, so the existing
-  paths keep working.
-- `server/src/index.ts` serves it with `express.static` plus an SPA fallback, registered
-  **after** `/api` and `/api-docs` so those routes still win.
-- The fallback route is `'/*splat'`. Express 5 uses path-to-regexp v8, where Express 4's
-  bare `'*'` throws at registration.
-- The static block is guarded by `fs.existsSync`, so `npm run dev` without a client
-  build still serves the API alone.
-
-### Same-origin client
-
-The image serves the client from the same origin as the API, so `VITE_SERVER_URL` is
-built as the **empty string**. That has three consequences:
-
-- `client/src/api/config.ts` rejects only `undefined`, not `''`.
-- `api/socket.ts` must call `io()` with no argument in that case. `io('')` is not the
-  same thing.
-- `.dockerignore` excludes `**/.env*`, so the local `client/.env` (`localhost:3001`)
-  can't leak into the build and override the same-origin setting.
-
-### The `shared` symlink
-
-`server/node_modules/@control-cove/shared` is a **symlink** to `../../../shared`, created
-by the `file:` dependency. That has two consequences for the Dockerfile:
-
-- The runtime stage keeps the `/app/shared` ↔ `/app/server` layout, and re-creates the
-  symlink by hand, because `COPY` dereferences symlinks.
-- `npm ci --prefix shared` builds `shared` on its own through its `prepare` script.
-  `npm prune --omit=dev` runs only _after_ every build, since that build needs the
-  `typescript` devDependency.
-
-### Logging
-
-`server/src/logger.ts` (winston) always writes to the console, so `docker logs` shows
-something, and always writes daily-rotated files under `LOG_PATH`. The container needs
-that folder to be writable.
+The `Dockerfile` and `.dockerignore` explain each step in comments: why the client is
+built for the same origin, why the `shared` symlink is re-created, and when dev
+dependencies are pruned.

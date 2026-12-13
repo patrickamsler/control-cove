@@ -72,10 +72,3 @@ server.
 
 Add a row to the right table on this page. This is the only list, so nothing else needs
 updating.
-
-## How settings are read
-
-- `dotenv.config()` loads `server/.env` but never overrides real environment variables.
-  That is why the Docker image carries no `.env` file and uses real variables only.
-- `client/.env` and `server/.env` (plus `.env.production`) are gitignored.
-- Vite only exposes variables that start with `VITE_`, and bakes them in at build time.

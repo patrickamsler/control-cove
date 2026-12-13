@@ -27,12 +27,7 @@ Vite would happily pre-bundle the CJS build instead, and nothing would break. Bu
 assignments defeat Rollup's tree-shaking, and the **whole** of zod lands in the bundle.
 Measured: 437 kB (gzip 137) with `dist/esm`, 724 kB (gzip 186) without.
 
-### How both builds stay loadable
-
-- `scripts/write-module-type.js` writes a `package.json` with the right `"type"` into
-  each output folder. The watch script runs it once up front too, because `tsc -w` never
-  writes those files.
-- `shared/src` uses explicit `.js` import extensions.
+`shared/scripts/write-module-type.js` explains how both outputs stay loadable.
 
 ### Why the watcher covers both builds
 
@@ -40,13 +35,6 @@ Measured: 437 kB (gzip 137) with `dist/esm`, 724 kB (gzip 186) without.
 CJS build would refresh the server and the `.d.ts` files while Vite kept serving a stale
 `dist/esm`: the client would type-check against the new contract while running the old
 code.
-
-## Vite and the symlinked package
-
-`@control-cove/shared` is installed as a symlinked `file:` dependency. Vite leaves
-symlinked packages out of dependency pre-bundling, which would mean serving its bare
-`zod` import unbundled on every reload. `optimizeDeps.include` in
-`client/vite.config.ts` opts it back in.
 
 ## Why the server uses `"module": "node16"`
 

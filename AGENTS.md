@@ -32,18 +32,17 @@ npm run format                             # prettier (also runs on commit)
 
 ## Docs — read the one matching your task
 
-Each page opens with the how-to and ends with "How it works"; keep both halves current.
+Each page opens with the how-to and ends with "How it works". The reason behind a piece of
+code belongs in a comment beside it; a doc holds only what no single file shows, and a
+decision about code that does not exist goes in `docs/adr/`.
 
-- [`docs/architecture.md`](docs/architecture.md) — data flow, server wiring order,
-  socket/DTO contracts, client structure.
-- [`docs/devices.md`](docs/devices.md) — device config files, MQTT payloads,
-  `devices.ts`, sensor `device_id`.
-- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools, `set_switch` confirmation, origin
-  guard, Inspector.
+- [`docs/architecture.md`](docs/architecture.md) — data flow, the layer rule,
+  socket/DTO contracts.
+- [`docs/devices.md`](docs/devices.md) — device config files and MQTT payloads.
+- [`docs/mcp.md`](docs/mcp.md) — the `/mcp` tools and how to connect an agent.
 - [`docs/configuration.md`](docs/configuration.md) — every environment variable; add a
   new one to its table.
-- [`docs/deployment.md`](docs/deployment.md) — Dockerfile, static serving, logging,
-  release workflow.
+- [`docs/deployment.md`](docs/deployment.md) — Docker image, compose, release workflow.
 - [`docs/build.md`](docs/build.md) — resolution errors, stale client code, tsconfig or
   Vite config changes.
 - [`docs/testing.md`](docs/testing.md) — writing or debugging tests, mocks, fixtures.

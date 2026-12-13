@@ -1,7 +1,8 @@
 # Architecture
 
 This page is for anyone changing how data moves between the MQTT broker, the server and
-the browser, or adding a device type, a DTO field or a socket event.
+the browser. What each file does, and why, is in its header comment; this page gives the
+picture no single file shows.
 
 ## The big picture
 
@@ -36,95 +37,20 @@ flowchart LR
     agent -->|POST /mcp| mcp
 ```
 
-Every adapter points at `DeviceService`. No two adapters talk to each other.
+## The layer rule
 
-## Server layers
-
-`server/src` has one core and four adapters around it:
-
-- **`domain/`** holds the device config and `DeviceService`. It imports no transport.
-- **`mqtt/`, `http/`, `ws/` and `mcp/`** are adapters. Each one calls `DeviceService`
-  and never reaches into another adapter.
-
-### What each part does
-
-- **`mqtt/MqttClient`**: the single MQTT connection, with one listener per topic. A later
-  `subscribeToTopic` on the same topic replaces the earlier listener. Sessions are
-  clean, so it tracks `connectedBefore` and re-subscribes every stored topic on
-  reconnect instead of re-running the `onConnect` wiring.
-- **`mqtt/MqttDeviceGateway`**: parses broker payloads with the zod schemas in
-  `mqtt/payloads.ts`, then calls `DeviceService.applySensorReading` /
-  `applySwitchState`. It also implements `SwitchCommandPort`, publishing `on`/`off` to a
-  switch's `commandTopic`.
-- **`domain/DeviceService`**: merges the static device config with the latest known
-  state and fires `switch` / `sensor` change callbacks. Nothing is persisted: state is
-  empty after a restart until devices publish again. Unknown values are **absent** from
-  the DTOs, never `null`.
-- **`ws/registerWebSocketHandlers`**: sends `initial` to each new socket, fans
-  `DeviceService` changes out as `switch` / `sensor`, and validates incoming
-  `updateSwitch` payloads.
-- **`http/routes`**: `GET /api/switches` and `GET /api/sensors`. `http/openapi.ts`
-  builds the OpenAPI document served at `/api-docs` (UI) and `/api-docs.json`.
-- **`mcp/`**: the tools and resources for AI agents. See [MCP](mcp.md#how-it-works).
-
-### Wiring order in `index.ts`
-
-`server/src/index.ts` builds every service by hand and injects them (there is no DI
-container). The order matters:
-
-1. `MqttDeviceGateway` is built first, because it is the `SwitchCommandPort` that
-   `DeviceService` needs.
-2. `DeviceService` is built with the gateway.
-3. `gateway.start(deviceService)` is called last, because the gateway pushes readings
-   into `DeviceService`.
-
-MQTT subscriptions and socket handlers are registered only inside the `connectToBroker`
-callback, so they wait for the first successful broker connection. The REST routes and
-the MCP router are registered straight away, so they serve device names even with no
-broker.
-
-### Bad input
-
-The socket and MQTT adapters handle bad input the same way: `safeParse`, `logger.error`,
-`return`. Nobody is waiting on a malformed frame, so dropping it is enough. MCP is
-different, because an agent _is_ waiting; see [MCP](mcp.md#errors-are-answers).
+`server/src/domain/` holds the device config and `DeviceService`, and imports no
+transport. `mqtt/`, `http/`, `ws/` and `mcp/` are adapters around it: each one calls
+`DeviceService`, and no adapter calls another.
 
 ## Contracts
 
-### DTOs are shared, not copied
-
-`shared/` exports zod schemas and the types inferred from them, and both packages import
-them from `@control-cove/shared`. Change a field there and both sides fail to compile
-until they agree. There is no manual sync step.
-
-### Socket events
-
-`ServerToClientEvents` / `ClientToServerEvents` in `shared/src/events.ts` are plugged
-into socket.io's generics on both ends, so event names and payload shapes are checked at
-compile time.
-
-- Server sends: `initial` (full snapshot on connect), `switch`, `sensor`
-- Server receives: `updateSwitch`
-
-REST and socket.io carry the **same** DTOs. The endpoints return arrays of them; the
-events carry one device at a time.
-
-### The broker's wire format is not the API
-
-The MQTT payload schemas in `server/src/mqtt/payloads.ts` are deliberately separate from
-the DTOs and stay inside the server.
-
-## Devices
-
-How devices are configured and loaded, including why `device_id` never reaches the
-browser, is in [Devices](devices.md#how-it-works).
-
-## Client
-
-- **`api/`**: the REST fetch and the socket factory, both reading `api/config.ts`.
-- **`hooks/useDevices.ts`**: all device state (REST snapshot, socket `initial`, live
-  updates, `setSwitch`).
-- **Components** are presentational. `App.tsx` holds layout only.
-
-REST responses are validated with the shared schemas, so a server/client mismatch shows
-up as an error instead of as `undefined` deep inside a component.
+- **DTOs are shared, not copied.** `shared/` exports zod schemas and their inferred
+  types; client and server both import them. Change a field there and both sides fail to
+  compile until they agree.
+- **REST and socket.io carry the same DTOs.** The endpoints return arrays of them; the
+  socket events carry one device at a time. The server sends `initial` (a full snapshot
+  on connect), `switch` and `sensor`, and receives `updateSwitch`. The event maps live in
+  `shared/src/events.ts`.
+- **The broker's wire format is not the API.** The MQTT payload schemas in
+  `server/src/mqtt/payloads.ts` stay inside the server.

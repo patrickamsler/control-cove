@@ -1,7 +1,6 @@
 # Devices
 
-This page shows how to tell Control Cove about your lights and sensors, and how the
-server loads them.
+This page shows how to tell Control Cove about your lights and sensors.
 
 Control Cove does not discover devices. You list them in two JSON files, and the server
 reads them when it starts:
@@ -86,18 +85,6 @@ blank until it publishes again.
 
 ## How it works
 
-- `server/src/domain/devices.ts` loads both JSON files, validates them with zod at
-  startup and exports typed `switches` / `sensors` arrays plus `findSwitchById(id)` /
-  `findSensorById(id)`.
-- Everything imports from `devices.ts`, never the JSON files directly.
-- The numeric `id` is the key across REST, socket events and the state maps.
-
-### Sensor `device_id` stays on the server
-
-Sensor payloads may carry an optional `device_id`. `DeviceService` stores it (falling
-back to the topic when the device sends none) on its `SensorReading`, readable with
-`getSensorReading(id)`, for logging and for `get_sensor`. It is deliberately left out of
-`SensorDto`, so it never reaches the browser.
-
-Switches have no `device_id`: the old value was only a substring of `stateTopic`, which
-`findSwitchById(id)` already provides.
+Code reads the device lists through `server/src/domain/devices.ts`, never from the JSON
+files directly. The comments there, in `mqtt/payloads.ts` and in `DeviceService.ts`
+explain the rest, including why a sensor's `device_id` never reaches the browser.

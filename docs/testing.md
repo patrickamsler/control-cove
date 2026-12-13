@@ -14,26 +14,18 @@ Both `client/` and `server/` also have `test:watch` and `test:coverage`.
 
 ## Client: Vitest + jsdom
 
-The test setup lives in the `test` block of `client/vite.config.ts`, not a separate file,
-because Vite and Vitest share the same resolver.
-
-- `src/setupTests.ts` registers the `@testing-library/jest-dom/vitest` matchers.
+- The test setup lives in the `test` block of `client/vite.config.ts`, not a separate
+  file, because Vite and Vitest share the same resolver.
 - `globals: true` (as in `server/`) lets `@testing-library/react` clean up
   automatically after each test.
-- `test.env` sets `VITE_SERVER_URL: ''`. `api/config.ts` throws at **import** time when
-  the variable is missing, and Vitest's automocking imports the real module to learn its
-  shape.
-- `test:types` runs `tsc -b --force` over `src` and `vite.config.ts`.
 
 ## Server: Vitest, tests next to the code
 
-Tests sit beside the code as `src/**/*.test.ts`.
-
-- Test files are excluded from `tsconfig.json`, so the build never puts them in `dist/`.
+- Tests sit beside the code as `src/**/*.test.ts`.
+- They are excluded from `tsconfig.json`, so the build never puts them in `dist/`;
   `tsconfig.test.json` type-checks them instead (`test:types`).
-- `src/test/setup.ts` mocks `src/logger.ts` for every test (its `DailyRotateFile`
-  transport would otherwise write real files on import) and sets dummy `MQTT_*`
-  variables.
+- `src/test/setup.ts` runs before every test; its comments explain what it mocks and
+  why.
 
 ### Mocking the device list
 
