@@ -33,15 +33,22 @@ Open <http://localhost:8080>. You'll see the sample devices, empty until somethi
 publishes to them; [Devices](docs/devices.md#try-it-without-hardware) shows how to
 fake a reading.
 
-### Develop
+### Develop locally
 
-You need Node.js and Docker.
+To work on the code, run the server and client on your machine against a local
+Mosquitto broker in Docker. You need Node.js and Docker.
 
-1. Create `server/.env` and `client/.env` as shown in
-   [Configuration](docs/configuration.md#for-local-development).
-2. Start the broker: `docker compose -f docker/docker-compose.yaml up mosquitto`
-3. Install: `npm run install:all`
-4. Run: `npm start`, then open <http://localhost:3000>.
+```bash
+cp server/.env.example server/.env       # points at the local broker
+cp client/.env.example client/.env       # points at the local server
+docker compose -f docker/docker-compose.yaml up -d mosquitto
+npm run install:all
+npm start
+```
+
+Open <http://localhost:3000>. The client reloads as you edit, and so does the server.
+To connect to your real broker instead, change `MQTT_URL` and the credentials in
+`server/.env` (see [Configuration](docs/configuration.md)).
 
 Run the tests with `npm test`. Every other script is in `package.json`.
 

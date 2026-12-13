@@ -64,7 +64,7 @@ The server validates both files at startup and refuses to start if one is wrong:
 
 ## Try it without hardware
 
-With the local broker running (see the [README](../README.md#develop)), you can play a
+With the local broker running (see the [README](../README.md#develop-locally)), you can play a
 device by hand using `mosquitto_pub` inside the broker container:
 
 ```bash

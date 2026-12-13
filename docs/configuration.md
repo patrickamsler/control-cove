@@ -5,25 +5,15 @@ start the Docker image.
 
 ## For local development
 
-Create two files. Both are gitignored, so your credentials stay out of the repo.
-
-`server/.env`:
+Copy the two example files. They point at the local Mosquitto broker and at each other:
 
 ```bash
-HTTP_PORT=3001
-MQTT_URL=mqtt://localhost:1883
-MQTT_USERNAME=dev
-MQTT_PASSWORD=dev
-LOG_PATH=./logs
+cp server/.env.example server/.env
+cp client/.env.example client/.env
 ```
 
-`client/.env`:
-
-```bash
-VITE_SERVER_URL=http://localhost:3001
-```
-
-The client dev server runs on port 3000 and calls the API on 3001, so `HTTP_PORT` and
+The copies are gitignored, so real credentials you put there stay out of the repo. The
+client dev server runs on port 3000 and calls the API on 3001, so `HTTP_PORT` and
 `VITE_SERVER_URL` must agree.
 
 ## For Docker
