@@ -1,7 +1,10 @@
 import winston from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
-import dotenv from "dotenv";
-dotenv.config();
+import { loadEnv } from "./env";
+
+// Every server module imports this one, so this is where the environment is first
+// loaded and validated.
+const { LOG_PATH, LOG_LEVEL } = loadEnv();
 
 const transports = [];
 
@@ -10,7 +13,7 @@ transports.push(new winston.transports.Console());
 
 transports.push(
   new DailyRotateFile({
-    filename: `${process.env.LOG_PATH || "logs"}/%DATE%.log`,
+    filename: `${LOG_PATH}/%DATE%.log`,
     datePattern: "YYYY-MM-DD",
     zippedArchive: false,
     maxSize: "20m",
@@ -31,7 +34,7 @@ const formatMeta = (meta: Record<string, unknown>): string => {
 };
 
 const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL || "info",
+  level: LOG_LEVEL,
   format: winston.format.combine(
     winston.format.errors({ stack: true }),
     winston.format.splat(),

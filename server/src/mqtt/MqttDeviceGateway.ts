@@ -7,6 +7,7 @@ import {
 import { DeviceConfig, SwitchConfig } from "../domain/devices";
 import { sensorPayloadSchema, switchPayloadSchema } from "./payloads";
 import logger from "../logger";
+import { Env } from "../env";
 
 export type BrokerSettings = {
   url: string;
@@ -14,16 +15,12 @@ export type BrokerSettings = {
   password: string;
 };
 
-/**
- * Reads the broker settings from the environment. A username and password are
- * required even for an anonymous broker (docs/configuration.md).
- */
-export function readBrokerSettings(env: NodeJS.ProcessEnv): BrokerSettings {
-  if (!env.MQTT_USERNAME || !env.MQTT_PASSWORD) {
-    throw new Error("Broker username and password are required");
-  }
+/** Picks the broker settings out of the validated environment. */
+export function readBrokerSettings(
+  env: Pick<Env, "MQTT_URL" | "MQTT_USERNAME" | "MQTT_PASSWORD">,
+): BrokerSettings {
   return {
-    url: env.MQTT_URL as string,
+    url: env.MQTT_URL,
     username: env.MQTT_USERNAME,
     password: env.MQTT_PASSWORD,
   };

@@ -17,7 +17,7 @@ const setup = async () => {
 
   const app = express();
   app.use(express.json());
-  app.use("/mcp", createMcpRouter(deviceService));
+  app.use("/mcp", createMcpRouter(deviceService, ["cove.lan"]));
 
   const server: Server = await new Promise((resolve) => {
     const listening = app.listen(0, () => resolve(listening));
@@ -220,5 +220,19 @@ describe("the origin guard", () => {
     );
 
     expect(status).toBe(403);
+  });
+
+  it("accepts a browser request from a configured extra origin", async () => {
+    const { status } = await ctx.rpc(
+      "initialize",
+      {
+        protocolVersion: "2025-06-18",
+        capabilities: {},
+        clientInfo: { name: "dashboard", version: "1.0.0" },
+      },
+      { Origin: "http://cove.lan" },
+    );
+
+    expect(status).toBe(200);
   });
 });
