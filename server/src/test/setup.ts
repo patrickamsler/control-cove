@@ -10,9 +10,3 @@ vi.mock("../logger", () => ({
     debug: vi.fn(),
   },
 }));
-
-// Dummy broker credentials so MqttClient.connectToBroker() gets past its guard.
-// Individual tests override or delete these as needed.
-process.env.MQTT_URL = "mqtt://localhost:1883";
-process.env.MQTT_USERNAME = "test-user";
-process.env.MQTT_PASSWORD = "test-password";

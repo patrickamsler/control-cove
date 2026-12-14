@@ -9,8 +9,10 @@ import { DeviceService } from "./domain/DeviceService";
 import { parseDeviceConfig } from "./domain/devices";
 import switchConfig from "./domain/switch-config.json";
 import sensorConfig from "./domain/sensor-config.json";
-import { MqttClient } from "./mqtt/MqttClient";
-import { MqttDeviceGateway } from "./mqtt/MqttDeviceGateway";
+import {
+  MqttDeviceGateway,
+  readBrokerSettings,
+} from "./mqtt/MqttDeviceGateway";
 import { startSocketAdapter } from "./ws/socketAdapter";
 import { createApiRouter } from "./http/routes";
 import { openApiDocument } from "./http/openapi";
@@ -26,13 +28,17 @@ const app = express();
 const httpServer = createServer(app);
 
 // The gateway is the domain's command port, and needs the service to push
-// inbound readings into — so it is constructed first and started last.
+// inbound readings into — so it is constructed first and started after.
 const deviceConfig = parseDeviceConfig(switchConfig, sensorConfig);
-const mqttClient = new MqttClient();
-const mqttDeviceGateway = new MqttDeviceGateway(mqttClient, deviceConfig);
+const mqttDeviceGateway = new MqttDeviceGateway(
+  readBrokerSettings(process.env),
+  deviceConfig,
+);
 const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway, {
   commandTimeoutMs: Number(process.env.COMMAND_TIMEOUT_MS) || undefined,
 });
+// Subscribes right away: mqtt.js sends the subscriptions once the broker is up.
+mqttDeviceGateway.start(deviceService);
 startSocketAdapter(httpServer, deviceService);
 
 const API_ROOT = "/api";
@@ -61,9 +67,4 @@ if (fs.existsSync(CLIENT_DIR)) {
 const port = Number(process.env.HTTP_PORT) || 8080;
 httpServer.listen(port, () => {
   logger.info(`[Server] Listening on port ${port}`);
-});
-
-mqttClient.connectToBroker(() => {
-  logger.info("Registering MQTT topics");
-  mqttDeviceGateway.start(deviceService);
 });
