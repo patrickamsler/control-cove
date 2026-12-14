@@ -13,18 +13,14 @@ flowchart LR
     agent[AI agent]
 
     subgraph server [server/src]
-        subgraph mqtt [mqtt/]
-            gateway[MqttDeviceGateway]
-            client[MqttClient]
-        end
+        gateway[mqtt/ MqttDeviceGateway]
         service[domain/DeviceService]
         http[http/ REST + Swagger]
         ws[ws/ socket.io]
         mcp[mcp/ tools + resources]
     end
 
-    broker <-->|topics| client
-    client --> gateway
+    broker <-->|topics| gateway
     gateway -->|readings, switch state| service
     service -->|SwitchCommandPort: on / off| gateway
 

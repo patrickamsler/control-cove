@@ -40,3 +40,9 @@ and talks to it with a real `socket.io-client`, so event names and payloads are 
 they travel. Call `close()` on the adapter after each test. To check that the server
 ignored an inbound event, send a valid one after it and wait for that: events on one
 socket are handled in order.
+
+### MQTT behaviour is tested against a real broker
+
+`mqtt/MqttDeviceGateway.test.ts` runs the gateway against an in-process `aedes` broker
+from `src/test/mqttBroker.ts`: the broker plays the devices and records what the gateway
+publishes. Its comments cover outages and reconnect timing.
