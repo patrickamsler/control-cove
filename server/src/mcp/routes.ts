@@ -27,13 +27,12 @@ export function createMcpServer(deviceService: DeviceService): McpServer {
  * Origin header — every real MCP client, the Inspector included — still pass; a
  * cross-origin page gets 403.
  */
-const allowedOrigins = (): string[] => {
-  const configured = (process.env.MCP_ALLOWED_ORIGINS ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0);
-  return ["localhost", "127.0.0.1", "[::1]", ...configured];
-};
+const allowedOrigins = (configured: readonly string[]): string[] => [
+  "localhost",
+  "127.0.0.1",
+  "[::1]",
+  ...configured,
+];
 
 /**
  * The MCP adapter's HTTP surface, mirroring http/routes.ts's createApiRouter.
@@ -42,10 +41,16 @@ const allowedOrigins = (): string[] => {
  * stateless: it and its server live for exactly one request. That is the documented
  * pattern for session-less Streamable HTTP, and it keeps request ids from colliding
  * between concurrent clients.
+ *
+ * `extraAllowedOrigins` are hostnames allowed on top of localhost
+ * (MCP_ALLOWED_ORIGINS).
  */
-export function createMcpRouter(deviceService: DeviceService): Router {
+export function createMcpRouter(
+  deviceService: DeviceService,
+  extraAllowedOrigins: readonly string[],
+): Router {
   const router = Router();
-  const validateOrigin = originValidation(allowedOrigins());
+  const validateOrigin = originValidation(allowedOrigins(extraAllowedOrigins));
 
   const handle = async (req: Request, res: Response): Promise<void> => {
     if (!validateOrigin(req, res)) {

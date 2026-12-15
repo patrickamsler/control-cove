@@ -3,7 +3,6 @@ import cors from "cors";
 import fs from "fs";
 import path from "path";
 import { createServer } from "http";
-import * as dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import { DeviceService } from "./domain/DeviceService";
 import { parseDeviceConfig } from "./domain/devices";
@@ -18,11 +17,10 @@ import { createApiRouter } from "./http/routes";
 import { openApiDocument } from "./http/openapi";
 import { createMcpRouter } from "./mcp/routes";
 import logger from "./logger";
+import { loadEnv } from "./env";
 
-const result = dotenv.config();
-logger.info(
-  `Environment variables loaded: ${Object.keys(result.parsed ?? {}).join(", ")}`,
-);
+// Already loaded by the logger import above; this returns the same object.
+const env = loadEnv();
 
 const app = express();
 const httpServer = createServer(app);
@@ -31,11 +29,11 @@ const httpServer = createServer(app);
 // inbound readings into — so it is constructed first and started after.
 const deviceConfig = parseDeviceConfig(switchConfig, sensorConfig);
 const mqttDeviceGateway = new MqttDeviceGateway(
-  readBrokerSettings(process.env),
+  readBrokerSettings(env),
   deviceConfig,
 );
 const deviceService = new DeviceService(deviceConfig, mqttDeviceGateway, {
-  commandTimeoutMs: Number(process.env.COMMAND_TIMEOUT_MS) || undefined,
+  commandTimeoutMs: env.COMMAND_TIMEOUT_MS,
 });
 // Subscribes right away: mqtt.js sends the subscriptions once the broker is up.
 mqttDeviceGateway.start(deviceService);
@@ -49,7 +47,7 @@ app.use(express.json());
 app.use(API_ROOT, createApiRouter(deviceService));
 app.get("/api-docs.json", (req, res) => res.json(openApiDocument));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
-app.use("/mcp", createMcpRouter(deviceService));
+app.use("/mcp", createMcpRouter(deviceService, env.MCP_ALLOWED_ORIGINS));
 
 // Registered last so /api and /api-docs keep winning. Absent in development,
 // where the Vite dev server serves the client on its own port.
@@ -64,7 +62,7 @@ if (fs.existsSync(CLIENT_DIR)) {
   logger.info(`[Server] No client build at ${CLIENT_DIR}; serving API only`);
 }
 
-const port = Number(process.env.HTTP_PORT) || 8080;
+const port = env.HTTP_PORT;
 httpServer.listen(port, () => {
   logger.info(`[Server] Listening on port ${port}`);
 });

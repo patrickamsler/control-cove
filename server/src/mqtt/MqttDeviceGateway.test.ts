@@ -304,13 +304,4 @@ describe("readBrokerSettings", () => {
       password: "secret",
     });
   });
-
-  it.each(["MQTT_USERNAME", "MQTT_PASSWORD"])(
-    "refuses to start when %s is missing",
-    (variable) => {
-      expect(() => readBrokerSettings({ ...env, [variable]: "" })).toThrow(
-        "Broker username and password are required",
-      );
-    },
-  );
 });

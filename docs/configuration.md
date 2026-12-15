@@ -46,7 +46,10 @@ See [Deployment](deployment.md) for the full setup.
 | `MCP_ALLOWED_ORIGINS` | no       | localhost only                                | Comma-separated hostnames whose web pages may call `/mcp`. See [AI agents](mcp.md).                     |
 | `NODE_ENV`            | no       | `production` in the image                     | Not read by Control Cove itself; Express uses it.                                                       |
 
-Real environment variables always win over values in `server/.env`.
+Real environment variables always win over values in `server/.env`. An empty value
+(`HTTP_PORT=`) counts as unset. The server checks every setting at start-up. If one is
+missing or invalid, it exits with code 1 and lists each bad key. `HTTP_PORT` must be a whole
+number from 1 to 65535, and `COMMAND_TIMEOUT_MS` a whole number above 0.
 
 ### Client
 
@@ -60,5 +63,5 @@ server.
 
 ## Adding a new setting
 
-Add a row to the right table on this page. This is the only list, so nothing else needs
-updating.
+Add a row to the right table on this page. For a server setting, also add the key to the
+schema in `server/src/env.ts` and read it from there, never from `process.env`.
